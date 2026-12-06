@@ -23,7 +23,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: civil-truck-A-rear-lights_mat
-    second: {fileID: 2100000, guid: 7c5e48e542b0b4868bbba2cf3f1e4c1d, type: 2}
+    second: {fileID: 2100000, guid: e55daed8b9ade7d4196b0cddf3002dd9, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

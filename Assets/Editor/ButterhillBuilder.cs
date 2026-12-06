@@ -8,9 +8,9 @@ using static CakewalkColors;
 public static class ButterhillBuilder
 {
     internal const string Root = "Assets/Town";
-    internal const float PlazaRadius = 14f;
-    internal static readonly Vector2 Pond = new(150, 95);
+    internal static readonly Vector2 Pond = new(150, 95), PondRadii = new(11, 6.5f), Park = new(23, 14.5f);
     const float Size = 200f, MaxHeight = 40f, Ground = 3f;
+    internal const float WaterLevel = Ground - .5f, PathIn = 1.45f, PathOut = 1.65f;
     const int HeightRes = 257, AlphaRes = 256;
     internal const float Sidewalk = 2f;
 
@@ -47,7 +47,9 @@ public static class ButterhillBuilder
         var go = Terrain.CreateTerrainGameObject(data);
         go.name = "Butterhill";
         go.isStatic = true;
-        go.GetComponent<Terrain>().materialTemplate = SaveAsset(new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")), "Terrain.mat");
+        var terrain = go.GetComponent<Terrain>();
+        terrain.heightmapPixelError = 1;
+        terrain.materialTemplate = SaveAsset(new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")), "Terrain.mat");
 
         Undo.RegisterCreatedObjectUndo(go, "Build Butterhill Terrain");
         EditorSceneManager.MarkSceneDirty(go.scene);
@@ -64,7 +66,18 @@ public static class ButterhillBuilder
     }
 
     internal static float WaterMask(float x, float z) =>
-        1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(3, 7, Vector2.Distance(new(x, z), Pond)));
+        1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.45f, 1, PondDistance(x, z)));
+
+    internal static float PondDistance(float x, float z) =>
+        ((new Vector2(x, z) - Pond) / PondRadii).magnitude * (1 + (Mathf.PerlinNoise(x * .15f, z * .15f) - .5f) * .25f);
+
+    internal static bool InPark(float x, float z) => Mathf.Abs(x - Pond.x) < Park.x && Mathf.Abs(z - Pond.y) < Park.y;
+
+    internal static bool OnParkPath(float x, float z)
+    {
+        float d = PondDistance(x, z);
+        return InPark(x, z) && (d > PathIn && d < PathOut || d > PathIn && Mathf.Abs(x - Pond.x) < 1.1f);
+    }
 
     internal static float RoadDistance(float x, float z) => roads.Min(r =>
         new Vector2(Mathf.Max(r.xMin - x, 0, x - r.xMax), Mathf.Max(r.yMin - z, 0, z - r.yMax)).magnitude);
@@ -78,8 +91,8 @@ public static class ButterhillBuilder
             float x = (xi + .5f) * Size / AlphaRes, z = (zi + .5f) * Size / AlphaRes;
             float road = RoadDistance(x, z);
             int layer = road == 0 ? 1
-                : WaterMask(x, z) > 0.02f && Height(x, z) < Ground + 1 ? 3
-                : road < Sidewalk || Vector2.Distance(new(x, z), Pond) < PlazaRadius ? 2
+                : PondDistance(x, z) < 1.05f ? 3
+                : road < Sidewalk || OnParkPath(x, z) ? 2
                 : 0;
             map[zi, xi, layer] = 1;
         }

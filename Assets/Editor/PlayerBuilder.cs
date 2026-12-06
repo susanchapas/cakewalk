@@ -43,6 +43,7 @@ public static class PlayerBuilder
         var cam = Camera.main.gameObject;
         if (!cam.TryGetComponent<ThirdPersonCamera>(out var follow)) follow = cam.AddComponent<ThirdPersonCamera>();
         follow.target = player.transform;
+        if (!cam.GetComponent<PrimitiveSpawner>()) cam.AddComponent<PrimitiveSpawner>();
         return player;
     }
 }

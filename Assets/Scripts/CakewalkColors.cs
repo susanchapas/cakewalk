@@ -20,6 +20,7 @@ public static class CakewalkColors
     public static readonly Color Berry = Hex("#CF4F86");
     public static readonly Color BubbleGum = Hex("#FF8EC4");
     public static readonly Color AutumnLavender = Hex("#C3B6F2");
+    public static readonly Color DeepIndigo = Hex("#2E1F6B");
     public static readonly Color MonetPonds = Hex("#B5BA62");
     public static readonly Color TropicalRain = Hex("#008471");
     public static readonly Color Scrim = Hex("#4A302873");

@@ -15,9 +15,9 @@ public class StreetLight : MonoBehaviour {
         this.isOn = isOn;
 
         MeshRenderer mr = GetComponent<MeshRenderer>();
-        Shader shader = Shader.Find(isOn ? "Unlit/Color" : "Standard");
-        mr.materials[1].color = lights[0].color;
+        Shader shader = Shader.Find(isOn ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit");
         mr.materials[1].shader = shader;
+        mr.materials[1].color = lights[0].color;
 
         foreach(Light l in lights) {
             l.gameObject.SetActive(isOn);
