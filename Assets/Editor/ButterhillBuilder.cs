@@ -4,13 +4,12 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using static CakewalkColors;
 
-/// <summary>Builds the Butterhill ground: one Unity Terrain with border hills, a plaza pond and painted roads under the given road rects.</summary>
+/// <summary>Builds the Butterhill ground: one Unity Terrain with border hills, a flat park and painted roads under the given road rects.</summary>
 public static class ButterhillBuilder
 {
     internal const string Root = "Assets/Town";
-    internal static readonly Vector2 Pond = new(150, 95), PondRadii = new(11, 6.5f), Park = new(23, 14.5f);
+    internal static readonly Vector2 ParkCenter = new(150, 95), Park = new(23, 14.5f);
     const float Size = 200f, MaxHeight = 40f, Ground = 3f;
-    internal const float WaterLevel = Ground - .5f, PathIn = 1.45f, PathOut = 1.65f;
     const int HeightRes = 257, AlphaRes = 256;
     internal const float Sidewalk = 2f;
 
@@ -39,7 +38,6 @@ public static class ButterhillBuilder
             Layer("Grass", Hex("#B4D86A")),
             Layer("Road", Hex("#C9B8AD")),
             Layer("Sidewalk", Latte),
-            Layer("Bank", Hex("#FFE7B0")),
         };
         Paint(data);
         EditorUtility.SetDirty(data);
@@ -61,22 +59,8 @@ public static class ButterhillBuilder
     {
         float roadMask = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2, 8, RoadDistance(x, z)));
         float border = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(8, 0, Mathf.Min(Mathf.Min(x, Size - x), Mathf.Min(z, Size - z))));
-        float land = Ground + Mathf.PerlinNoise(x * .04f + 7, z * .04f + 3) * 0.6f * (1 - roadMask) + border * 7;
-        return Mathf.Lerp(land, Ground - 2.5f, WaterMask(x, z));
-    }
-
-    internal static float WaterMask(float x, float z) =>
-        1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.45f, 1, PondDistance(x, z)));
-
-    internal static float PondDistance(float x, float z) =>
-        ((new Vector2(x, z) - Pond) / PondRadii).magnitude * (1 + (Mathf.PerlinNoise(x * .15f, z * .15f) - .5f) * .25f);
-
-    internal static bool InPark(float x, float z) => Mathf.Abs(x - Pond.x) < Park.x && Mathf.Abs(z - Pond.y) < Park.y;
-
-    internal static bool OnParkPath(float x, float z)
-    {
-        float d = PondDistance(x, z);
-        return InPark(x, z) && (d > PathIn && d < PathOut || d > PathIn && Mathf.Abs(x - Pond.x) < 1.1f);
+        float parkMask = Mathf.InverseLerp(4, 0, new Vector2(Mathf.Max(Mathf.Abs(x - ParkCenter.x) - Park.x, 0), Mathf.Max(Mathf.Abs(z - ParkCenter.y) - Park.y, 0)).magnitude);
+        return Ground + Mathf.PerlinNoise(x * .04f + 7, z * .04f + 3) * 0.6f * (1 - Mathf.Max(roadMask, parkMask)) + border * 7;
     }
 
     internal static float RoadDistance(float x, float z) => roads.Min(r =>
@@ -84,15 +68,14 @@ public static class ButterhillBuilder
 
     static void Paint(TerrainData data)
     {
-        var map = new float[AlphaRes, AlphaRes, 4];
+        var map = new float[AlphaRes, AlphaRes, 3];
         for (int zi = 0; zi < AlphaRes; zi++)
         for (int xi = 0; xi < AlphaRes; xi++)
         {
             float x = (xi + .5f) * Size / AlphaRes, z = (zi + .5f) * Size / AlphaRes;
             float road = RoadDistance(x, z);
             int layer = road == 0 ? 1
-                : PondDistance(x, z) < 1.05f ? 3
-                : road < Sidewalk || OnParkPath(x, z) ? 2
+                : road < Sidewalk ? 2
                 : 0;
             map[zi, xi, layer] = 1;
         }

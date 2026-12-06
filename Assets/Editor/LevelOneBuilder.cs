@@ -11,8 +11,14 @@ using static CakewalkColors;
 public static class LevelOneBuilder
 {
     const string ScenePath = "Assets/Scenes/Butterhill_L1_BakeryRow.unity";
+    const string ParkScene = "Assets/Palmov Island/Low Poly Environment Park/Scenes/Park Scenes.unity";
+    static readonly (string ground, Vector2 offset, float yaw)[] ParkPieces =
+    {
+        ("ground park 7", new(-5, 2.5f), 20), ("ground park 2", new(9, -5), -35),
+        ("ground park 3", new(14.5f, 7.5f), 50), ("ground park 4", new(-17, -8), 10),
+    };
     const float Cell = 10, Half = 5, Curb = 4.2f, Front = Half + ButterhillBuilder.Sidewalk;
-    static readonly string[] Packs = { "Assets/Pandazole_Ultimate_Pack", "Assets/SimpleTownLite", "Assets/Loading Games/Toon City Pack" };
+    static readonly string[] Packs = { "Assets/Pandazole_Ultimate_Pack", "Assets/SimpleTownLite", "Assets/Loading Games/Toon City Pack", "Assets/Palmov Island" };
     static readonly Vector2Int[] Waypoints =
     {
         new(1, 2), new(16, 2), new(16, 6), new(9, 6), new(9, 8), new(2, 8),
@@ -37,7 +43,29 @@ public static class LevelOneBuilder
         .Concat(new[] { "coffee-shop", "ice-cream-shop", "pizza-shop", "cinema", "hotel" }.Select(n => $"commercial-building-{n}"))
         .Concat(new[] { "bank", "police-station", "museum", "school" }.Select(n => $"government-building-{n}"))
         .ToArray();
-    static readonly string[] Trees = { "Prop_Tree_01", "Prop_Tree_02", "Prop_Tree_03", "Prop_Tree_04", "Prop_Tree_05", "Prop_Tree_08", "tree-type-A", "tree-type-B", "tree-type-C", "tree-type-D" };
+    static readonly string[] Trees = { "Prop_Tree_02", "Prop_Tree_03", "Prop_Tree_04", "Prop_Tree_08", "tree-type-A", "tree-type-B", "tree-type-C" };
+    static readonly string[] WildTrees = Trees.Concat(new[] { "birch tree", "deciduous tree", "elongated tree", "japanese deciduous tree", "spherical tree", "tree oak", "tree round foliage", "tree orange foliage" }).ToArray();
+    static readonly (string name, Vector2 at, float yaw, float scale)[][] Groves =
+    {
+        new (string, Vector2, float, float)[]
+        {
+            ("tree oak", new(0, 0), 0, 1.25f), ("birch tree", new(3.4f, 1.2f), 40, 1.1f), ("Prop_Tree_03", new(-2.8f, 2.4f), 110, .9f),
+            ("tree round foliage", new(-1, -3.6f), 200, 1), ("Prop_Bush_02", new(1.6f, -1.8f), 0, 1), ("bush-type-A", new(-3.2f, -.6f), 70, 1.25f),
+            ("grass 4", new(2.2f, 2.8f), 0, 1.1f), ("stone 4", new(4.2f, -1.6f), 30, .8f),
+        },
+        new (string, Vector2, float, float)[]
+        {
+            ("deciduous tree", new(0, 0), 0, 1.1f), ("tree orange foliage", new(2.8f, -2), 90, .9f), ("elongated tree", new(-2.4f, -1.4f), 15, 1.25f),
+            ("spherical tree", new(.6f, 3.4f), 250, .8f), ("Prop_Bush_01", new(-1, 1.8f), 0, 1.1f), ("bush-type-B", new(3.2f, 1.4f), 120, .9f),
+            ("grass 2", new(-3.4f, 1.2f), 0, 1), ("stone 2", new(1.5f, -3.6f), 60, .9f),
+        },
+        new (string, Vector2, float, float)[]
+        {
+            ("tree-type-A", new(0, 0), 0, 1.25f), ("tree white foliage", new(2.6f, 2.2f), 140, .9f), ("Prop_Tree_04", new(-2.2f, 2.8f), 0, 1),
+            ("japanese deciduous tree", new(-3, -1.6f), 300, 1.1f), ("tree-type-C", new(2.8f, -2.4f), 75, 1.4f), ("bush-type-A", new(.4f, -3), 0, 1.25f),
+            ("Prop_Bush_02", new(-.8f, -.6f), 210, 1), ("grass 3", new(1.2f, 1), 0, 1),
+        },
+    };
     static readonly string[] Bushes = { "Prop_Bush_01", "Prop_Bush_02", "bush-type-A", "bush-type-B" };
     static readonly string[] Rocks = { "rock-type-A", "rock-type-B" };
     static readonly string[] Furniture = { "lemonade-stand", "ice-cream-stand", "hot-dog-stand", "atm-A", "atm-B", "public-bench", "public-bench", "outdoor-seating" };
@@ -45,6 +73,13 @@ public static class LevelOneBuilder
     static readonly string[] Bins = { "Prop_Bin", "Prop_CTPTrashCan_01", "Prop_CTPTrashCan_02", "garbage-bin" };
     static readonly string[] Plants = { "Prop_Plant_01", "Prop_Plant_03" };
     static readonly string[] HomeMarks = { "Resident", "suburban-house", "cb-apartment" };
+    static readonly string[] ParkTrees =
+    {
+        "birch tree", "deciduous tree", "elongated tree", "japanese deciduous tree",
+        "sakura tree", "spherical tree", "tree oak", "tree orange foliage", "tree round foliage", "tree white foliage",
+    };
+    static readonly string[] Stones = Enumerable.Range(1, 5).Select(i => $"stone {i}").ToArray();
+    static readonly string[] Grass = Enumerable.Range(1, 4).Select(i => $"grass {i}").ToArray();
     static readonly string[] Signs = { "Prop_StreetSign_Stop", "Prop_StreetSign_Speed_15", "Prop_StreetSign_Bump", "Prop_StreetSign_MiniBumps", "Prop_StreetSign_NoParking", "Prop_StreetSign_Slope", "Prop_StreetSign_Staggered" };
     static readonly (float hue, Color tint)[] Palettes =
         { (0, Color.white), (.08f, PeonyBundle), (.5f, AirplaneView), (.75f, PureSun), (.33f, Limeade), (.9f, AutumnLavender) };
@@ -54,13 +89,15 @@ public static class LevelOneBuilder
     static readonly List<Bounds> Occupied = new(), Shops = new();
     static readonly string[] ShopMarks = { "Commercial", "commercial", "Company", "store", "Shop", "bank" };
     static readonly Dictionary<(Material, int), Material> Variants = new();
-    static System.Random rng;
+    static readonly float[] Sizes = { .7f, .8f, .9f, 1, 1.1f, 1.25f, 1.4f, 1.6f };
+    static readonly float[] Gaps = { .5f, 1, 1.5f, 2.5f, 3.5f, 5, 7 };
+    static System.Random rng, variety;
 
     [MenuItem("Cakewalk/Build Level 1 (Bakery Row)")]
     static void Build()
     {
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+        EditorSceneManager.SaveScene(EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single), ScenePath);
         ConvertMaterials(Packs);
         prefabs = AssetDatabase.FindAssets("t:Prefab", Packs).Select(AssetDatabase.GUIDToAssetPath)
             .ToDictionary(p => Path.GetFileNameWithoutExtension(p), p => AssetDatabase.LoadAssetAtPath<GameObject>(p));
@@ -68,6 +105,7 @@ public static class LevelOneBuilder
         Shops.Clear();
         Variants.Clear();
         rng = new System.Random(1);
+        variety = new System.Random(2);
 
         var path = Trace(Waypoints);
         terrain = ButterhillBuilder.Build(path.Select(c => new Rect(Center(c) - Vector2.one * Half, Vector2.one * Cell)).ToArray()).GetComponent<Terrain>();
@@ -105,14 +143,14 @@ public static class LevelOneBuilder
                     Put(props, "street-light-single", edge + along * s + p * Curb, Yaw(new Vector2(-p.y, p.x)));
                 int slots = Mathf.CeilToInt((length - 2.5f) / 7), count = length >= 60 ? 2 : 1;
                 var hydrants = Enumerable.Range(0, count).Select(k => Mathf.RoundToInt((slots - 1) * (2f * k + 1 + side) / (2 * count + 1))).ToArray();
-                string plant = Pick(Plants), bin = Pick(Bins), tree = Pick(Trees);
+                string plant = Pick(Plants), bin = Pick(Bins);
                 for (int k = 0; k < slots; k++)
                 {
                     var at = edge + along * (2.5f + 7 * k);
                     if (hydrants.Contains(k)) Put(props, "fire-hydrant", at + p * Curb, Yaw(-p));
                     else if (k % 2 == 1 && Shop(at + p * (Front + 1))) Furnish(props, Pick(Furniture), at + p * Front, -p);
                     else if ((k + 2 * side) % 4 == 0) Put(props, bin, at + p * Curb, Yaw(-p));
-                    else if (k % 2 == 1) Put(props, tree, at + p * (Curb + Front) / 2, rng.Next(360));
+                    else if (k % 2 == 1) Put(props, Pick(Trees, variety), at + p * (Curb + Front) / 2, variety.Next(360), Pick(Sizes, variety));
                     else Put(props, plant, at + p * Curb, Yaw(-p));
                 }
             }
@@ -128,9 +166,10 @@ public static class LevelOneBuilder
         }
 
         var nature = Group("Nature");
-        Scatter(nature, Trees, 320, 3);
-        Scatter(nature, Bushes, 220, 1.5f);
-        Scatter(nature, Rocks, 60, 1.5f);
+        Grove(nature, 24);
+        Scatter(nature, WildTrees, 90);
+        Scatter(nature, Bushes, 140);
+        Scatter(nature, Rocks, 40);
 
         var spawn = new GameObject("PlayerSpawn").transform;
         spawn.SetPositionAndRotation(Ground(Center(path[0])), Quaternion.Euler(0, Yaw(startDir), 0));
@@ -192,77 +231,30 @@ public static class LevelOneBuilder
 
     static void Plaza(Transform parent)
     {
-        var p = ButterhillBuilder.Pond;
-        Water(parent, p);
-
-        for (float a = 0; a < 360; a += 7)
-            Put(parent, Pick(Rocks), Ring(a + Range(-2, 2), Range(.85f, 1f)), rng.Next(360), Range(.8f, 1.8f));
-        for (float a = 3; a < 360; a += 18)
-            Put(parent, Pick(Rocks), Ring(a, Range(1.05f, 1.15f)), rng.Next(360), Range(.4f, .8f));
-        for (float a = 0; a < 360; a += 9)
+        var c = ButterhillBuilder.ParkCenter;
+        var source = EditorSceneManager.OpenScene(ParkScene, OpenSceneMode.Additive);
+        var roots = source.GetRootGameObjects();
+        foreach (var (ground, offset, yaw) in ParkPieces)
         {
-            if (Mathf.Abs(Mathf.DeltaAngle(a, 90)) < 10 || Mathf.Abs(Mathf.DeltaAngle(a, 270)) < 10) continue;
-            Put(parent, Pick(Bushes), Ring(a + Range(-3, 3), Range(1.1f, 1.3f)), rng.Next(360), Range(1f, 2.2f));
+            var piece = roots.First(r => r.name == ground);
+            SceneManager.MoveGameObjectToScene(piece, SceneManager.GetActiveScene());
+            piece.transform.SetParent(parent);
+            piece.transform.SetPositionAndRotation(Ground(c + offset) + Vector3.up * .02f, Quaternion.Euler(0, yaw, 0));
+            Occupied.Add(WorldBounds(piece));
+            AddColliders(piece);
         }
-        for (int i = 0; i < 5; i++)
-            Put(parent, Pick(Rocks), Ring(rng.Next(360), Range(.2f, .6f)), rng.Next(360), Range(1f, 1.6f));
-
-        for (float a = 15; a < 360; a += 60)
-            Put(parent, "street-light-single", Ring(a, ButterhillBuilder.PathIn - .1f), Yaw(p - Ring(a, 1)));
-        foreach (float a in new[] { 0f, 35, 145, 180, 215, 325 })
-        {
-            var at = Ring(a, ButterhillBuilder.PathOut + .2f);
-            Put(parent, "public-bench", at, Yaw(p - at));
-            Put(parent, Pick(Bins), Ring(a + 7, ButterhillBuilder.PathOut + .2f), rng.Next(360));
-        }
-        foreach (var (stand, a) in new[] { ("ice-cream-stand", 120f), ("lemonade-stand", 300f), ("outdoor-seating", 60f) })
-        {
-            var at = Ring(a, 1.95f);
-            Put(parent, stand, at, Yaw(p - at));
-        }
+        EditorSceneManager.CloseScene(source, true);
 
         var e = ButterhillBuilder.Park;
-        foreach (var (names, count, size) in new[] { (Trees, 28, 0f), (Bushes, 40, 1.4f), (Rocks, 14, 1f) })
+        foreach (var (names, count) in new[] { (ParkTrees, 20), (Stones, 12), (Grass, 80) })
             for (int placed = 0, tries = 0; placed < count && tries < count * 30; tries++)
             {
-                var q = p + new Vector2(Range(-e.x + 2, e.x - 2), Range(-e.y + 2, e.y - 2));
-                if (ButterhillBuilder.PondDistance(q.x, q.y) < 1.2f || ButterhillBuilder.OnParkPath(q.x, q.y) || ButterhillBuilder.RoadDistance(q.x, q.y) < 3) continue;
-                if (Fit(parent, Pick(names), q, rng.Next(360), size == 0 ? 0 : size * Range(.6f, 1.4f))) placed++;
+                var q = c + new Vector2(Range(-e.x + 1.5f, e.x - 1.5f), Range(-e.y + 1.5f, e.y - 1.5f));
+                if (ButterhillBuilder.RoadDistance(q.x, q.y) < 3) continue;
+                if (Fit(parent, Pick(names), q, rng.Next(360), names == ParkTrees ? 1 : Range(.6f, 1.6f))) placed++;
             }
-        Occupied.Add(new Bounds(new Vector3(p.x, 0, p.y), new Vector3(e.x * 2, 200, e.y * 2)));
+        Occupied.Add(new Bounds(new Vector3(c.x, 0, c.y), new Vector3(e.x * 2, 200, e.y * 2)));
     }
-
-    static void Water(Transform parent, Vector2 p)
-    {
-        var e = ButterhillBuilder.PondRadii * 1.4f;
-        int nx = Mathf.CeilToInt(e.x * 2), nz = Mathf.CeilToInt(e.y * 2);
-        var verts = new List<Vector3>();
-        var tris = new List<int>();
-        for (int z = 0; z <= nz; z++)
-        for (int x = 0; x <= nx; x++)
-            verts.Add(new Vector3(x - e.x, 0, z - e.y));
-        for (int z = 0; z < nz; z++)
-        for (int x = 0; x < nx; x++)
-        {
-            int i = z * (nx + 1) + x;
-            if (new[] { i, i + 1, i + nx + 1, i + nx + 2 }.All(v => ButterhillBuilder.WaterMask(p.x + verts[v].x, p.y + verts[v].z) == 0)) continue;
-            tris.AddRange(new[] { i, i + nx + 1, i + 1, i + 1, i + nx + 1, i + nx + 2 });
-        }
-        var mesh = new Mesh { name = "PondWater", vertices = verts.ToArray(), triangles = tris.ToArray(), uv = verts.Select(v => new Vector2(v.x, v.z) / 10).ToArray() };
-        mesh.RecalculateNormals();
-        mesh.RecalculateBounds();
-
-        var water = new GameObject("PondWater", typeof(MeshFilter), typeof(MeshRenderer));
-        water.transform.SetParent(parent);
-        water.transform.position = new Vector3(p.x, ButterhillBuilder.WaterLevel, p.y);
-        water.GetComponent<MeshFilter>().sharedMesh = ButterhillBuilder.SaveAsset(mesh, "PondWater.asset");
-        var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = AirplaneView };
-        mat.SetFloat("_Smoothness", .9f);
-        water.GetComponent<MeshRenderer>().sharedMaterial = ButterhillBuilder.SaveAsset(mat, "Water.mat");
-    }
-
-    static Vector2 Ring(float degrees, float d) =>
-        ButterhillBuilder.Pond + new Vector2(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad)) * ButterhillBuilder.PondRadii * d;
 
     static void Obstacle(Transform parent, Vector2 c, Vector2 d)
     {
@@ -332,7 +324,7 @@ public static class LevelOneBuilder
     static void Filler(Transform parent, Vector2 front, Vector2 facing)
     {
         var spot = front - facing * 1.5f;
-        Fit(parent, Pick(Trees), spot - facing, rng.Next(360));
+        Fit(parent, Pick(WildTrees), spot - facing, rng.Next(360), Pick(Sizes));
         Fit(parent, Pick(Bushes), spot + Jitter(1), rng.Next(360));
     }
 
@@ -346,9 +338,9 @@ public static class LevelOneBuilder
         else Drop(go);
     }
 
-    static bool Fit(Transform parent, string name, Vector2 xz, float yaw, float size = 0)
+    static bool Fit(Transform parent, string name, Vector2 xz, float yaw, float scale = 1)
     {
-        var go = Spawn(parent, name, xz, yaw, size);
+        var go = Spawn(parent, name, xz, yaw, scale);
         if (Blocked(WorldBounds(go)))
         {
             Object.DestroyImmediate(go);
@@ -388,14 +380,37 @@ public static class LevelOneBuilder
         return Occupied.Any(o => b.min.x < o.max.x && b.max.x > o.min.x && b.min.z < o.max.z && b.max.z > o.min.z);
     }
 
-    static void Scatter(Transform parent, string[] names, int count, float clearance)
+    static void Grove(Transform parent, int count)
+    {
+        for (int placed = 0, tries = 0; placed < count && tries < count * 40; tries++)
+        {
+            var set = Groves[placed % Groves.Length];
+            float radius = set.Max(m => m.at.magnitude) + 3;
+            var c = new Vector2(Range(10, 190), Range(10, 190));
+            if (ButterhillBuilder.RoadDistance(c.x, c.y) < radius + 3) continue;
+            if (Blocked(new Bounds(new Vector3(c.x, 0, c.y), new Vector3(radius * 2, 1, radius * 2)))) continue;
+            var group = new GameObject($"Grove{placed % Groves.Length}").transform;
+            group.SetParent(parent);
+            float yaw = rng.Next(360);
+            var turn = Quaternion.Euler(0, yaw, 0);
+            foreach (var (name, at, spin, scale) in set)
+            {
+                var o = turn * new Vector3(at.x, 0, at.y);
+                Put(group, name, c + new Vector2(o.x, o.z), yaw + spin, scale);
+            }
+            placed++;
+        }
+    }
+
+    static void Scatter(Transform parent, string[] names, int count)
     {
         for (int placed = 0, tries = 0; placed < count && tries < count * 20; tries++)
         {
-            var p = new Vector2(10 + (float)rng.NextDouble() * 180, 10 + (float)rng.NextDouble() * 180);
-            if (ButterhillBuilder.RoadDistance(p.x, p.y) < 3 || ButterhillBuilder.WaterMask(p.x, p.y) > 0) continue;
+            var p = new Vector2(Range(10, 190), Range(10, 190));
+            if (ButterhillBuilder.RoadDistance(p.x, p.y) < 3) continue;
+            float clearance = Pick(Gaps);
             if (Occupied.Any(b => b.SqrDistance(new Vector3(p.x, b.center.y, p.y)) < clearance * clearance)) continue;
-            Put(parent, Pick(names), p, rng.Next(360));
+            Put(parent, Pick(names), p, rng.Next(360), Pick(Sizes));
             placed++;
         }
     }
@@ -457,24 +472,18 @@ public static class LevelOneBuilder
         AssetDatabase.SaveAssets();
     }
 
-    static GameObject Put(Transform parent, string name, Vector2 xz, float yaw, float size = 0)
+    static GameObject Put(Transform parent, string name, Vector2 xz, float yaw, float scale = 1)
     {
-        var go = Spawn(parent, name, xz, yaw, size);
+        var go = Spawn(parent, name, xz, yaw, scale);
         Drop(go);
         return go;
     }
 
-    static GameObject Spawn(Transform parent, string name, Vector2 xz, float yaw, float size = 0)
+    static GameObject Spawn(Transform parent, string name, Vector2 xz, float yaw, float scale = 1)
     {
         var go = (GameObject)PrefabUtility.InstantiatePrefab(prefabs[name], parent);
         go.transform.SetPositionAndRotation(new Vector3(xz.x, 0, xz.y), Quaternion.Euler(0, yaw + FrontYaw.GetValueOrDefault(name), 0));
-        if (size > 0)
-        {
-            var b = WorldBounds(go);
-            go.transform.localScale *= size / Mathf.Max(b.size.x, b.size.z);
-            var c = WorldBounds(go).center;
-            go.transform.position += new Vector3(xz.x - c.x, 0, xz.y - c.z);
-        }
+        go.transform.localScale *= scale;
         return go;
     }
 
@@ -484,6 +493,11 @@ public static class LevelOneBuilder
         float ground = new Vector3[] { b.center, b.min, b.max, new(b.min.x, 0, b.max.z), new(b.max.x, 0, b.min.z) }.Min(terrain.SampleHeight);
         go.transform.position += Vector3.up * (ground - b.min.y - 0.05f);
         Occupied.Add(WorldBounds(go));
+        AddColliders(go);
+    }
+
+    static void AddColliders(GameObject go)
+    {
         if (!go.GetComponentInChildren<Collider>())
             foreach (var mf in go.GetComponentsInChildren<MeshFilter>()) mf.gameObject.AddComponent<MeshCollider>();
     }
@@ -498,7 +512,7 @@ public static class LevelOneBuilder
 
     static Transform Group(string name) => new GameObject(name).transform;
 
-    static string Pick(string[] names) => names[rng.Next(names.Length)];
+    static T Pick<T>(T[] items, System.Random from = null) => items[(from ?? rng).Next(items.Length)];
 
     static float Range(float min, float max) => min + (float)rng.NextDouble() * (max - min);
 
