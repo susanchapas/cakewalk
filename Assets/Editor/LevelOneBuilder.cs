@@ -276,7 +276,8 @@ public static class LevelOneBuilder
                 Bag(parent, o + d * 2.4f);
                 break;
             case 4:
-                Put(parent, rng.Next(2) == 0 ? "Vehicles_PizzaCar" : "Vehicles_HotdogTruck", o, Yaw(rng.Next(2) == 0 ? d : -d));
+                var f = rng.Next(2) == 0 ? d : -d;
+                Put(parent, rng.Next(2) == 0 ? "Vehicles_PizzaCar" : "Vehicles_HotdogTruck", c + new Vector2(f.y, -f.x) * 1.5f, Yaw(f));
                 break;
             default:
                 Put(parent, "Prop_RoadCone_02", o - d, 0);
