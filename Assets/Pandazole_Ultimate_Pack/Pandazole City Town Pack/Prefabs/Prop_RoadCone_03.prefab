@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5304868579609060871}
   - component: {fileID: 7960774883194589901}
   - component: {fileID: 7437711265706486007}
+  - component: {fileID: 5465261948836377368}
   m_Layer: 0
   m_Name: Prop_RoadCone_03
   m_TagString: Untagged
@@ -96,3 +97,19 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -4195654752992391559, guid: 08e5cd4a89e3e684b90b8a214f0451d6, type: 3}
+--- !u!54 &5465261948836377368
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8465261948836377368}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0.5
+  m_AngularDamping: 0.2
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 0

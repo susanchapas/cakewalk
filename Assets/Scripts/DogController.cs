@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(CharacterController))]
 public class DogController : MonoBehaviour
 {
-    [SerializeField] float walkSpeed = 4f, runSpeed = 8f, turnSpeed = 720f, jumpHeight = 1.2f, gravity = -20f;
+    [SerializeField] float walkSpeed = 4f, runSpeed = 8f, turnSpeed = 720f, jumpHeight = 1.2f, gravity = -20f, pushForce = 40f;
 
     static readonly int AnimationID = Animator.StringToHash("AnimationID");
     const int Idle = 0, Walk = 2, Run = 4;
@@ -41,5 +41,12 @@ public class DogController : MonoBehaviour
 
         body.Move((dir * (running ? runSpeed : walkSpeed) + Vector3.up * vy) * Time.deltaTime);
         animator.SetInteger(AnimationID, !moving ? Idle : running ? Run : Walk);
+    }
+
+    void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        var rb = hit.rigidbody;
+        if (rb == null || rb.isKinematic || hit.moveDirection.y < -.3f) return;
+        rb.AddForceAtPosition(new Vector3(hit.moveDirection.x, .3f, hit.moveDirection.z) * (pushForce * Time.deltaTime), hit.point, ForceMode.Impulse);
     }
 }

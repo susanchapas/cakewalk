@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6079735864675008494}
   - component: {fileID: 8339391933050194724}
   - component: {fileID: 2656790825721088785}
+  - component: {fileID: 5446771523220581105}
   m_Layer: 0
   m_Name: Prop_TrashBag_01
   m_TagString: Untagged
@@ -96,3 +97,19 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 6139045221124263667, guid: 2c4cc365b444e354997a06a53af68b95, type: 3}
+--- !u!54 &5446771523220581105
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7546771523220581105}
+  serializedVersion: 5
+  m_Mass: 3
+  m_LinearDamping: 2
+  m_AngularDamping: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 1
+  m_Constraints: 0
+  m_CollisionDetection: 0
