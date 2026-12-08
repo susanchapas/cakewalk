@@ -5,37 +5,42 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Camera))]
 public class PrimitiveSpawner : MonoBehaviour
 {
-    [SerializeField] PrimitiveType rayShape = PrimitiveType.Sphere, depthShape = PrimitiveType.Cube;
-    [SerializeField] float size = .5f, depth = 5f, maxDistance = 100f;
-    [SerializeField] LayerMask surfaces = ~(1 << 2);
+    [SerializeField] PrimitiveType rayShape = PrimitiveType.Sphere;
+    [SerializeField] PrimitiveType depthShape = PrimitiveType.Cube;
+    [SerializeField] float size = .5f;
+    [SerializeField] float depth = 5f;
+    [SerializeField] float maxDistance = 100f;
+    [SerializeField] LayerMask surfaces = Physics.DefaultRaycastLayers;
 
     Camera cam;
-    InputAction attack, interact;
-
-    Vector3 Center => new(Screen.width / 2f, Screen.height / 2f);
+    InputAction attack;
+    InputAction interact;
 
     void Awake()
     {
         cam = GetComponent<Camera>();
-        attack = InputSystem.actions.FindAction("Player/Attack", true);
-        interact = InputSystem.actions.FindAction("Player/Interact", true);
+        attack = InputSystem.actions.FindAction("Player/Attack");
+        interact = InputSystem.actions.FindAction("Player/Interact");
     }
 
     void Update()
     {
-        if (attack.WasPressedThisFrame() &&
-            Physics.Raycast(cam.ScreenPointToRay(Pointer.current.position.ReadValue()), out var hit, maxDistance, surfaces, QueryTriggerInteraction.Ignore))
-            Spawn(rayShape, hit.point + hit.normal * size / 2, CakewalkColors.DeepIndigo);
+        if (attack.WasPressedThisFrame())
+        {
+            Ray ray = cam.ScreenPointToRay(Pointer.current.position.ReadValue());
+            if (Physics.Raycast(ray, out RaycastHit hit, maxDistance, surfaces, QueryTriggerInteraction.Ignore))
+                Spawn(rayShape, hit.point + hit.normal * size / 2, CakewalkColors.DeepIndigo);
+        }
 
         if (interact.WasPressedThisFrame())
-            Spawn(depthShape, cam.ScreenToWorldPoint(Center + Vector3.forward * depth), CakewalkColors.AirplaneView);
+            Spawn(depthShape, transform.position + transform.forward * depth, CakewalkColors.AirplaneView);
     }
 
     void Spawn(PrimitiveType type, Vector3 position, Color color)
     {
-        var go = GameObject.CreatePrimitive(type);
-        go.transform.SetPositionAndRotation(position, Quaternion.identity);
-        go.transform.localScale = Vector3.one * size;
-        go.GetComponent<Renderer>().material.color = color;
+        GameObject shape = GameObject.CreatePrimitive(type);
+        shape.transform.position = position;
+        shape.transform.localScale = Vector3.one * size;
+        shape.GetComponent<Renderer>().material.color = color;
     }
 }

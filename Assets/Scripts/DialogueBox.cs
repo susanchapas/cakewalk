@@ -7,22 +7,23 @@ using UnityEngine.UI;
 /// <summary>The dialogue box. Types each line on, waits for the continue input, and can ask the player to type an answer.</summary>
 public class DialogueBox : MonoBehaviour
 {
-    [SerializeField] TMP_Text speaker, line;
-    [SerializeField] GameObject continuePaw, answerRow;
+    [SerializeField] TMP_Text speaker;
+    [SerializeField] TMP_Text line;
+    [SerializeField] GameObject continuePaw;
+    [SerializeField] GameObject answerRow;
     [SerializeField] TMP_InputField answerField;
     [SerializeField] Button confirm;
     [SerializeField] float charactersPerSecond = 40;
 
-    public string Answer { get; private set; }
+    public string Answer;
 
-    InputAction submit, click;
+    InputAction submit;
+    InputAction click;
 
     void Awake()
     {
-        submit = InputSystem.actions.FindAction("UI/Submit", true);
-        click = InputSystem.actions.FindAction("UI/Click", true);
-        answerField.onValueChanged.AddListener(text => confirm.interactable = text.Trim().Length > 0);
-        answerField.onSubmit.AddListener(_ => Confirm());
+        submit = InputSystem.actions.FindAction("UI/Submit");
+        click = InputSystem.actions.FindAction("UI/Click");
         confirm.onClick.AddListener(Confirm);
     }
 
@@ -30,7 +31,8 @@ public class DialogueBox : MonoBehaviour
     {
         yield return Type(who, text);
         continuePaw.SetActive(true);
-        yield return new WaitUntil(ContinuePressed);
+        while (!ContinuePressed())
+            yield return null;
     }
 
     public IEnumerator Ask(string who, string question)
@@ -38,14 +40,22 @@ public class DialogueBox : MonoBehaviour
         yield return Type(who, question);
         Answer = null;
         answerField.text = "";
-        confirm.interactable = false;
         answerRow.SetActive(true);
         answerField.ActivateInputField();
-        yield return new WaitUntil(() => Answer != null);
+        while (Answer == null)
+        {
+            confirm.interactable = answerField.text.Trim().Length > 0;
+            if (submit.WasPressedThisFrame())
+                Confirm();
+            yield return null;
+        }
         answerRow.SetActive(false);
     }
 
-    public void Hide() => gameObject.SetActive(false);
+    public void Hide()
+    {
+        gameObject.SetActive(false);
+    }
 
     IEnumerator Type(string who, string text)
     {
@@ -53,23 +63,30 @@ public class DialogueBox : MonoBehaviour
         continuePaw.SetActive(false);
         answerRow.SetActive(false);
         speaker.text = who;
-        line.text = text.Replace("[NAME]", PlayerName.Value);
+        line.text = text.Replace("[NAME]", PlayerPrefs.GetString("PlayerName", "Pup"));
         line.maxVisibleCharacters = 0;
-        line.ForceMeshUpdate();
-        int total = line.textInfo.characterCount;
-        for (float t = 0; line.maxVisibleCharacters < total; t += Time.deltaTime)
+
+        float timer = 0;
+        while (line.maxVisibleCharacters < line.text.Length)
         {
             yield return null;
-            line.maxVisibleCharacters = ContinuePressed() ? total : (int)(t * charactersPerSecond);
+            timer += Time.deltaTime;
+            line.maxVisibleCharacters = (int)(timer * charactersPerSecond);
+            if (ContinuePressed())
+                line.maxVisibleCharacters = line.text.Length;
         }
         yield return null;
     }
 
-    bool ContinuePressed() => submit.WasPressedThisFrame() || click.WasPressedThisFrame();
+    bool ContinuePressed()
+    {
+        return submit.WasPressedThisFrame() || click.WasPressedThisFrame();
+    }
 
     void Confirm()
     {
-        var text = answerField.text.Trim();
-        if (text.Length > 0) Answer = text;
+        string text = answerField.text.Trim();
+        if (text.Length > 0)
+            Answer = text;
     }
 }

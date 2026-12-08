@@ -4,33 +4,35 @@ using UnityEngine;
 [RequireComponent(typeof(SphereCollider))]
 public class Collectible : MonoBehaviour
 {
-    public static int Count;
+    [SerializeField] float spinSpeed = 90f;
+    [SerializeField] float bobHeight = .15f;
+    [SerializeField] float bobSpeed = 2f;
 
-    [SerializeField] float spinSpeed = 90f, bobHeight = .15f, bobSpeed = 2f;
-
-    Vector3 start;
-    float yaw, phase;
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetCount() => Count = 0;
+    Vector3 startPosition;
+    float timeOffset;
 
     void Awake()
     {
-        start = transform.localPosition;
-        yaw = transform.localEulerAngles.y;
-        phase = start.x + start.z;
+        startPosition = transform.localPosition;
+        timeOffset = Random.Range(0f, 10f);
         GetComponent<SphereCollider>().isTrigger = true;
     }
 
-    void Update() => transform.SetLocalPositionAndRotation(
-        start + Vector3.up * (Mathf.Sin(Time.time * bobSpeed + phase) * bobHeight),
-        Quaternion.Euler(0, yaw + Time.time * spinSpeed, 0));
+    void Update()
+    {
+        float bob = Mathf.Sin((Time.time + timeOffset) * bobSpeed) * bobHeight;
+        transform.localPosition = startPosition + Vector3.up * bob;
+        transform.Rotate(0, spinSpeed * Time.deltaTime, 0);
+    }
 
     void OnTriggerEnter(Collider other)
     {
-        if (!other.TryGetComponent<DogController>(out _)) return;
-        Count++;
-        Debug.Log($"Treats collected: {Count}");
+        DogController dog = other.GetComponent<DogController>();
+        if (dog == null)
+            return;
+
+        dog.treats++;
+        Debug.Log("Treats collected: " + dog.treats);
         Destroy(gameObject);
     }
 }

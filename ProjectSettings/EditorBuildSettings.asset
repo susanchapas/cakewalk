@@ -6,6 +6,12 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Intro Scene.unity
+    guid: fc3cb2f504e634bb4909fff43dc82393
+  - enabled: 1
+    path: Assets/Scenes/Emma's Drawings.unity
+    guid: 9e4b4baa0db8e40f6a3aee297dcf6758
+  - enabled: 1
     path: Assets/Scenes/ButterhillL1.unity
     guid: 72bdefb4587c44cc29a996d0826aad10
   - enabled: 0

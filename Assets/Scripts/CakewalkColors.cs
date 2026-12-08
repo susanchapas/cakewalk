@@ -27,7 +27,7 @@ public static class CakewalkColors
 
     public static Color Hex(string hex)
     {
-        ColorUtility.TryParseHtmlString(hex, out var c);
-        return c;
+        ColorUtility.TryParseHtmlString(hex, out Color color);
+        return color;
     }
 }

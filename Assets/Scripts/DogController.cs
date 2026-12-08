@@ -5,48 +5,83 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(CharacterController))]
 public class DogController : MonoBehaviour
 {
-    [SerializeField] float walkSpeed = 4f, runSpeed = 8f, turnSpeed = 720f, jumpHeight = 1.2f, gravity = -20f, pushForce = 40f;
+    public int treats;
 
-    static readonly int AnimationID = Animator.StringToHash("AnimationID");
+    [SerializeField] float walkSpeed = 4f;
+    [SerializeField] float runSpeed = 8f;
+    [SerializeField] float turnSpeed = 720f;
+    [SerializeField] float jumpSpeed = 7f;
+    [SerializeField] float gravity = -20f;
+    [SerializeField] float pushForce = 40f;
+
     const int Idle = 0, Walk = 2, Run = 4;
 
     CharacterController body;
     Animator animator;
-    InputAction move, jump, sprint;
+    InputAction move;
+    InputAction jump;
+    InputAction sprint;
     Transform cam;
-    float vy;
+    float verticalSpeed;
 
     void Awake()
     {
         body = GetComponent<CharacterController>();
         animator = GetComponentInChildren<Animator>();
-        move = InputSystem.actions.FindAction("Player/Move", true);
-        jump = InputSystem.actions.FindAction("Player/Jump", true);
-        sprint = InputSystem.actions.FindAction("Player/Sprint", true);
+        move = InputSystem.actions.FindAction("Player/Move");
+        jump = InputSystem.actions.FindAction("Player/Jump");
+        sprint = InputSystem.actions.FindAction("Player/Sprint");
         cam = Camera.main.transform;
     }
 
     void Update()
     {
-        var input = move.ReadValue<Vector2>();
-        var dir = Quaternion.Euler(0, cam.eulerAngles.y, 0) * new Vector3(input.x, 0, input.y);
-        bool moving = dir.sqrMagnitude > .01f, running = sprint.IsPressed();
+        Vector2 input = move.ReadValue<Vector2>();
+
+        Vector3 camForward = cam.forward;
+        camForward.y = 0;
+        camForward.Normalize();
+        Vector3 direction = camForward * input.y + cam.right * input.x;
+
+        bool moving = direction.magnitude > 0.1f;
+        bool running = sprint.IsPressed();
 
         if (moving)
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir), turnSpeed * Time.deltaTime);
+        {
+            Quaternion faceDirection = Quaternion.LookRotation(direction);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, faceDirection, turnSpeed * Time.deltaTime);
+        }
 
-        if (body.isGrounded && vy < 0) vy = -2;
-        if (body.isGrounded && jump.WasPressedThisFrame()) vy = Mathf.Sqrt(-2 * gravity * jumpHeight);
-        vy += gravity * Time.deltaTime;
+        if (body.isGrounded && verticalSpeed < 0)
+            verticalSpeed = -2;
+        if (body.isGrounded && jump.WasPressedThisFrame())
+            verticalSpeed = jumpSpeed;
+        verticalSpeed += gravity * Time.deltaTime;
 
-        body.Move((dir * (running ? runSpeed : walkSpeed) + Vector3.up * vy) * Time.deltaTime);
-        animator.SetInteger(AnimationID, !moving ? Idle : running ? Run : Walk);
+        float speed = walkSpeed;
+        if (running)
+            speed = runSpeed;
+
+        Vector3 velocity = direction * speed + Vector3.up * verticalSpeed;
+        body.Move(velocity * Time.deltaTime);
+
+        int animation = Idle;
+        if (moving && running)
+            animation = Run;
+        else if (moving)
+            animation = Walk;
+        animator.SetInteger("AnimationID", animation);
     }
 
     void OnControllerColliderHit(ControllerColliderHit hit)
     {
-        var rb = hit.rigidbody;
-        if (rb == null || rb.isKinematic || hit.moveDirection.y < -.3f) return;
-        rb.AddForceAtPosition(new Vector3(hit.moveDirection.x, .3f, hit.moveDirection.z) * (pushForce * Time.deltaTime), hit.point, ForceMode.Impulse);
+        Rigidbody rb = hit.rigidbody;
+        if (rb == null || rb.isKinematic)
+            return;
+        if (hit.moveDirection.y < -0.3f)
+            return;
+
+        Vector3 push = new Vector3(hit.moveDirection.x, 0.3f, hit.moveDirection.z);
+        rb.AddForceAtPosition(push * pushForce * Time.deltaTime, hit.point, ForceMode.Impulse);
     }
 }

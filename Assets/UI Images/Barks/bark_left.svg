@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  
+  <g transform="rotate(180 128 128)">
+  <path d="M164.25,99.68 L179.81,97.67 L180.60,76.75 L201.09,81.05 L206.80,66.43" fill="none" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="butt" stroke="#000000" stroke-width="7"></path>
+  <path d="M172.00,128.00 L185.60,136.00 L199.20,120.00 L212.80,136.00 L226.40,120.00 L240.00,128.00" fill="none" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="butt" stroke="#000000" stroke-width="7"></path>
+  <path d="M164.25,156.32 L169.96,170.94 L190.45,166.64 L191.24,187.56 L206.80,189.57" fill="none" stroke-linejoin="miter" stroke-miterlimit="10" stroke-linecap="butt" stroke="#000000" stroke-width="7"></path>
+  <path d="M128,128 L143.00,102.02 L141.72,113.45 L153.06,111.51 L146.79,121.16 L157.80,124.52 L147.86,130.32 L156.19,138.26 L144.71,138.99 L148.59,149.82 L138.00,145.32 Z" fill="#000000" stroke="#000000" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="10"></path>
+  <path d="M128,128 L143.00,102.02 L141.72,113.45 L153.06,111.51 L146.79,121.16 L157.80,124.52 L147.86,130.32 L156.19,138.26 L144.71,138.99 L148.59,149.82 L138.00,145.32 Z" fill="#ffd23f"></path>
+  </g>
+</svg>
