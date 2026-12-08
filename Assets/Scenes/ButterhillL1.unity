@@ -12782,7 +12782,8 @@ GameObject:
   - component: {fileID: 228620965}
   - component: {fileID: 228620964}
   - component: {fileID: 228620968}
-  - component: {fileID: 228620967}
+  - component: {fileID: 228620970}
+  - component: {fileID: 228620969}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -12864,26 +12865,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &228620967
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 228620963}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8afe20db78199423fb7d82ece85c5812, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PrimitiveSpawner
-  rayShape: 0
-  depthShape: 3
-  size: 0.5
-  depth: 5
-  maxDistance: 100
-  surfaces:
-    serializedVersion: 2
-    m_Bits: 4294967291
 --- !u!114 &228620968
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12903,7 +12884,74 @@ MonoBehaviour:
   pitch: 15
   obstacles:
     serializedVersion: 2
-    m_Bits: 4294967291
+    m_Bits: 51
+--- !u!114 &228620969
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 228620963}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40c5cbe417be3457aae5dc9e2eb574f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BarkSpawner
+  dog: {fileID: 2068629237}
+  barks:
+  - {fileID: -7041006857061992201, guid: 655f05d019e0b42feb7c6d57575f8f5b, type: 3}
+  - {fileID: -3104857155284966589, guid: 550e9e238c56549359527675bd9f2ee2, type: 3}
+  - {fileID: -6618190651746564195, guid: 5355a8dffdaa04c55b5802bd5297446e, type: 3}
+  - {fileID: 312853960619683397, guid: b0b8bd286aea643f9b753359decfe315, type: 3}
+  - {fileID: -4417687097234234788, guid: 8c0a140cd4ba74cadb851ef61ee223eb, type: 3}
+  - {fileID: -834880639782314861, guid: 4b9dd188b318f425f88d11646b8736c3, type: 3}
+  - {fileID: 6423226696352304214, guid: 67ab1925505a94d6abeec6f39c55b3ff, type: 3}
+  - {fileID: 2062580682233870086, guid: a0c8e2f7923a943f6a075e171dd14fce, type: 3}
+  lifetime: 1
+--- !u!114 &228620970
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 228620963}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 0
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
 --- !u!1 &234168979
 GameObject:
   m_ObjectHideFlags: 0
@@ -109351,10 +109399,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37d9271b0ea754063a231149390b0fda, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DogController
+  treats: 0
   walkSpeed: 4
   runSpeed: 8
   turnSpeed: 720
-  jumpHeight: 1.2
+  jumpSpeed: 7
   gravity: -20
   pushForce: 40
 --- !u!143 &2068629236
