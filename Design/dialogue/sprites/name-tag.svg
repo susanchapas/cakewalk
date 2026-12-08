@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 76" width="344" height="76">
+<title>name-tag</title>
+<defs><filter id="blur0" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4.0"/></filter><clipPath id="face1"><rect x="14" y="14" width="316" height="44" rx="22" fill="#000"/></clipPath><linearGradient id="sheen2" x1="0" y1="14" x2="0" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF" stop-opacity=".5"/><stop offset=".46" stop-color="#FFF" stop-opacity=".15"/><stop offset=".54" stop-color="#FFF" stop-opacity="0"/><stop offset="1" stop-color="#4A3028" stop-opacity=".07"/></linearGradient></defs>
+<rect x="9" y="13" width="326" height="54" rx="27" fill="#7A5446" fill-opacity="0.18" filter="url(#blur0)"/>
+<rect x="9" y="9" width="326" height="54" rx="27" fill="#FFFFFF"/>
+<rect x="12" y="12" width="320" height="48" rx="24" fill="#7A5446"/>
+<rect x="14" y="14" width="316" height="44" rx="22" fill="#FFD84A"/>
+<g clip-path="url(#face1)"><rect x="14" y="14" width="316" height="44" rx="22" fill="url(#sheen2)"/><path d="M-6 -6h356v84h-356ZM36 9H308A22 22 0 0 1 308 53H36A22 22 0 0 1 36 9Z" fill="#4A3028" fill-opacity="0.14" fill-rule="evenodd"/><path d="M-6 -6h356v84h-356ZM36 17H308A22 22 0 0 1 308 61H36A22 22 0 0 1 36 17Z" fill="#FFFFFF" fill-opacity="0.65" fill-rule="evenodd"/><rect x="23.9" y="21.58139534883721" width="9.720930232558139" height="4.604651162790698" rx="2.302325581395349" fill="#FFF" fill-opacity=".85" transform="rotate(-6 28.760465116279068 23.883720930232556)"/><circle cx="39.760465116279065" cy="22.883720930232556" r="2.302325581395349" fill="#FFF" fill-opacity=".85"/></g>
+</svg>
