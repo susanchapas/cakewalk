@@ -56,7 +56,7 @@ public class DogController : MonoBehaviour
 
         if (body.isGrounded && verticalSpeed < 0)
             verticalSpeed = -2;
-        if (body.isGrounded && jump.WasPressedThisFrame())
+        if (body.isGrounded && !dogFleas.HasFleas && jump.WasPressedThisFrame())
             verticalSpeed = jumpSpeed;
         verticalSpeed += gravity * Time.deltaTime;
 

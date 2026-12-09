@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>The dog gets fleas when it touches something tagged "Fleas". Hydrant water tagged "Water" washes them off. A dog with fleas cannot sprint.</summary>
+/// <summary>The dog gets fleas when it touches something tagged "Fleas". Hydrant water tagged "Water" washes them off. A dog with fleas cannot sprint or jump.</summary>
 public class DogFleas : MonoBehaviour
 {
     [SerializeField] GameObject fleas;
