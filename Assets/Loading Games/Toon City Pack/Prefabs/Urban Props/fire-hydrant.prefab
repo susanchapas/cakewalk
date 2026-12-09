@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5835312180990068170}
   - component: {fileID: 7445833465291033199}
   - component: {fileID: 4661257911030496933}
+  - component: {fileID: 3920571846193052117}
   m_Layer: 0
   m_Name: fire-hydrant
   m_TagString: Untagged
@@ -83,3 +84,17 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &3920571846193052117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6607028248014233456}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 512eaca5bdc314612b9ca361cb913bbe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  stream: {fileID: 5100000000000000001, guid: 377afadb0172e45a1b0718bfb73b0129, type: 3}
+  spoutOffset: {x: 0, y: 0.8, z: 0}

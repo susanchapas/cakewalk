@@ -9,7 +9,7 @@ public class DogController : MonoBehaviour
 
     [SerializeField] float walkSpeed = 4f;
     [SerializeField] float runSpeed = 8f;
-    [SerializeField] float turnSpeed = 720f;
+    [SerializeField] float turnSmoothing = 6f;
     [SerializeField] float jumpSpeed = 7f;
     [SerializeField] float gravity = -20f;
     [SerializeField] float pushForce = 40f;
@@ -17,6 +17,7 @@ public class DogController : MonoBehaviour
     const int Idle = 0, Walk = 2, Run = 4;
 
     CharacterController body;
+    DogFleas dogFleas;
     Animator animator;
     InputAction move;
     InputAction jump;
@@ -27,6 +28,7 @@ public class DogController : MonoBehaviour
     void Awake()
     {
         body = GetComponent<CharacterController>();
+        dogFleas = GetComponent<DogFleas>();
         animator = GetComponentInChildren<Animator>();
         move = InputSystem.actions.FindAction("Player/Move");
         jump = InputSystem.actions.FindAction("Player/Jump");
@@ -44,12 +46,12 @@ public class DogController : MonoBehaviour
         Vector3 direction = camForward * input.y + cam.right * input.x;
 
         bool moving = direction.magnitude > 0.1f;
-        bool running = sprint.IsPressed();
+        bool running = sprint.IsPressed() && !dogFleas.HasFleas;
 
         if (moving)
         {
             Quaternion faceDirection = Quaternion.LookRotation(direction);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, faceDirection, turnSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.Slerp(transform.rotation, faceDirection, 1 - Mathf.Exp(-turnSmoothing * Time.deltaTime));
         }
 
         if (body.isGrounded && verticalSpeed < 0)
@@ -62,7 +64,7 @@ public class DogController : MonoBehaviour
         if (running)
             speed = runSpeed;
 
-        Vector3 velocity = direction * speed + Vector3.up * verticalSpeed;
+        Vector3 velocity = transform.forward * (Mathf.Min(direction.magnitude, 1) * speed) + Vector3.up * verticalSpeed;
         body.Move(velocity * Time.deltaTime);
 
         int animation = Idle;
@@ -75,6 +77,9 @@ public class DogController : MonoBehaviour
 
     void OnControllerColliderHit(ControllerColliderHit hit)
     {
+        if (hit.collider.TryGetComponent(out Hydrant hydrant))
+            hydrant.Spout();
+
         Rigidbody rb = hit.rigidbody;
         if (rb == null || rb.isKinematic)
             return;
