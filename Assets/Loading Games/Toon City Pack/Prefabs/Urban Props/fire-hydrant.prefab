@@ -97,4 +97,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   stream: {fileID: 5100000000000000001, guid: 377afadb0172e45a1b0718bfb73b0129, type: 3}
-  spoutOffset: {x: 0, y: 0.8, z: 0}
+  spoutOffset: {x: 0, y: 0.6, z: 0.33}

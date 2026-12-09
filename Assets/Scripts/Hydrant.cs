@@ -4,7 +4,7 @@ using UnityEngine;
 public class Hydrant : MonoBehaviour
 {
     [SerializeField] GameObject stream;
-    [SerializeField] Vector3 spoutOffset = new Vector3(0, 0.8f, 0);
+    [SerializeField] Vector3 spoutOffset = new Vector3(0, 0.6f, 0.33f);
 
     bool flowing;
 
