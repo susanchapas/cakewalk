@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 56" width="132" height="56">
+<title>warning-tag</title>
+<defs><filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+<clipPath id="face"><rect x="10" y="8" width="112" height="32" rx="10"/></clipPath>
+<linearGradient id="sheen" x1="0" y1="6" x2="0" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF" stop-opacity=".5"/><stop offset=".5" stop-color="#FFF" stop-opacity="0"/></linearGradient></defs>
+<rect x="5" y="7" width="122" height="42" rx="15" fill="#7A5446" fill-opacity=".18" filter="url(#b)"/>
+<rect x="5" y="3" width="122" height="42" rx="15" fill="#FFFFFF"/>
+<rect x="8" y="6" width="116" height="36" rx="12" fill="#7A5446"/>
+<rect x="10" y="8" width="112" height="32" rx="10" fill="#FF9AAA"/>
+<g clip-path="url(#face)">
+<rect x="8" y="6" width="116" height="36" fill="url(#sheen)"/>
+<rect x="10" y="8" width="112" height="3" fill="#FFFFFF" fill-opacity=".6"/>
+<rect x="10" y="35" width="112" height="5" fill="#4A3028" fill-opacity=".14"/>
+</g>
+<rect x="15" y="12" width="9" height="3.4" rx="1.7" fill="#FFFFFF" fill-opacity=".85" transform="rotate(-12 19 14)"/>
+<circle cx="27.5" cy="12.6" r="1.4" fill="#FFFFFF" fill-opacity=".85"/>
+</svg>

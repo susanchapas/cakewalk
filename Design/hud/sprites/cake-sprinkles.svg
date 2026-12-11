@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32" width="64" height="32">
+<title>cake-sprinkles</title>
+<defs></defs>
+<rect x="-60.6" y="8.1" width="5.2" height="1.8" rx="0.9" fill="#FFFFFF" transform="rotate(70 -58 9)"/>
+<rect x="3.4" y="8.1" width="5.2" height="1.8" rx="0.9" fill="#FFFFFF" transform="rotate(70 6 9)"/>
+<rect x="67.4" y="8.1" width="5.2" height="1.8" rx="0.9" fill="#FFFFFF" transform="rotate(70 70 9)"/>
+<rect x="-49.6" y="20.1" width="5.2" height="1.8" rx="0.9" fill="#FFD84A" transform="rotate(15 -47 21)"/>
+<rect x="14.4" y="20.1" width="5.2" height="1.8" rx="0.9" fill="#FFD84A" transform="rotate(15 17 21)"/>
+<rect x="78.4" y="20.1" width="5.2" height="1.8" rx="0.9" fill="#FFD84A" transform="rotate(15 81 21)"/>
+<rect x="-39.6" y="7.1" width="5.2" height="1.8" rx="0.9" fill="#7FB2F0" transform="rotate(15 -37 8)"/>
+<rect x="24.4" y="7.1" width="5.2" height="1.8" rx="0.9" fill="#7FB2F0" transform="rotate(15 27 8)"/>
+<rect x="88.4" y="7.1" width="5.2" height="1.8" rx="0.9" fill="#7FB2F0" transform="rotate(15 91 8)"/>
+<rect x="-28.6" y="18.1" width="5.2" height="1.8" rx="0.9" fill="#C9DB5A" transform="rotate(70 -26 19)"/>
+<rect x="35.4" y="18.1" width="5.2" height="1.8" rx="0.9" fill="#C9DB5A" transform="rotate(70 38 19)"/>
+<rect x="99.4" y="18.1" width="5.2" height="1.8" rx="0.9" fill="#C9DB5A" transform="rotate(70 102 19)"/>
+<rect x="-17.6" y="9.1" width="5.2" height="1.8" rx="0.9" fill="#FFFFFF" transform="rotate(-50 -15 10)"/>
+<rect x="46.4" y="9.1" width="5.2" height="1.8" rx="0.9" fill="#FFFFFF" transform="rotate(-50 49 10)"/>
+<rect x="110.4" y="9.1" width="5.2" height="1.8" rx="0.9" fill="#FFFFFF" transform="rotate(-50 113 10)"/>
+<rect x="-8.6" y="22.1" width="5.2" height="1.8" rx="0.9" fill="#E8473F" transform="rotate(40 -6 23)"/>
+<rect x="55.4" y="22.1" width="5.2" height="1.8" rx="0.9" fill="#E8473F" transform="rotate(40 58 23)"/>
+<rect x="119.4" y="22.1" width="5.2" height="1.8" rx="0.9" fill="#E8473F" transform="rotate(40 122 23)"/>
+<rect x="-54.6" y="26.1" width="5.2" height="1.8" rx="0.9" fill="#FFFFFF" transform="rotate(-20 -52 27)"/>
+<rect x="9.4" y="26.1" width="5.2" height="1.8" rx="0.9" fill="#FFFFFF" transform="rotate(-20 12 27)"/>
+<rect x="73.4" y="26.1" width="5.2" height="1.8" rx="0.9" fill="#FFFFFF" transform="rotate(-20 76 27)"/>
+<rect x="-33.6" y="27.1" width="5.2" height="1.8" rx="0.9" fill="#FFD84A" transform="rotate(-50 -31 28)"/>
+<rect x="30.4" y="27.1" width="5.2" height="1.8" rx="0.9" fill="#FFD84A" transform="rotate(-50 33 28)"/>
+<rect x="94.4" y="27.1" width="5.2" height="1.8" rx="0.9" fill="#FFD84A" transform="rotate(-50 97 28)"/>
+<rect x="-22.6" y="3.1" width="5.2" height="1.8" rx="0.9" fill="#7FB2F0" transform="rotate(-20 -20 4)"/>
+<rect x="41.4" y="3.1" width="5.2" height="1.8" rx="0.9" fill="#7FB2F0" transform="rotate(-20 44 4)"/>
+<rect x="105.4" y="3.1" width="5.2" height="1.8" rx="0.9" fill="#7FB2F0" transform="rotate(-20 108 4)"/>
+<rect x="-44.6" y="14.1" width="5.2" height="1.8" rx="0.9" fill="#C9DB5A" transform="rotate(-50 -42 15)"/>
+<rect x="19.4" y="14.1" width="5.2" height="1.8" rx="0.9" fill="#C9DB5A" transform="rotate(-50 22 15)"/>
+<rect x="83.4" y="14.1" width="5.2" height="1.8" rx="0.9" fill="#C9DB5A" transform="rotate(-50 86 15)"/>
+<rect x="-12.6" y="15.1" width="5.2" height="1.8" rx="0.9" fill="#FFFFFF" transform="rotate(15 -10 16)"/>
+<rect x="51.4" y="15.1" width="5.2" height="1.8" rx="0.9" fill="#FFFFFF" transform="rotate(15 54 16)"/>
+<rect x="115.4" y="15.1" width="5.2" height="1.8" rx="0.9" fill="#FFFFFF" transform="rotate(15 118 16)"/>
+<rect x="-63.6" y="19.1" width="5.2" height="1.8" rx="0.9" fill="#E8473F" transform="rotate(40 -61 20)"/>
+<rect x="0.3999999999999999" y="19.1" width="5.2" height="1.8" rx="0.9" fill="#E8473F" transform="rotate(40 3 20)"/>
+<rect x="64.4" y="19.1" width="5.2" height="1.8" rx="0.9" fill="#E8473F" transform="rotate(40 67 20)"/>
+</svg>
