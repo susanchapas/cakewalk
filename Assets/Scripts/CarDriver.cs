@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.AI;
 
 /// <summary>
 /// Drives the car along the road tiles under Streets. It keeps right, plans a path around things in the road,
@@ -16,6 +17,7 @@ using UnityEngine;
 /// obstacle; and a car that blocks a reversing car backs up too.
 /// Last resort: a car stuck for jamTime seconds, not waiting for the right of way, may drive on the sidewalk
 /// around obstacles and stopped cars, unless an NPC is near.
+/// Cars stop for any Pedestrian in their path. A stopped car carves the NavMesh, so people walk around it.
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 public class CarDriver : MonoBehaviour
@@ -24,6 +26,8 @@ public class CarDriver : MonoBehaviour
     const float Cell = 0.25f;
     const int CellCount = 49;
     const int ShiftCells = 2;
+    const float PedestrianRadius = 0.75f;
+    const float PedestrianGap = 0.5f;
 
     [SerializeField] Transform streets;
     [SerializeField] Transform orphanage;
@@ -91,7 +95,8 @@ public class CarDriver : MonoBehaviour
     int[,] from;
 
     float Preferred => laneOffset * direction;
-    float RoadLength => (centre.Length - 1) * Step;
+    public static bool RoadReady => centre != null;
+    public static float RoadLength => (centre.Length - 1) * Step;
     bool Priority => direction == (orphanageDirection == 0 ? 1 : orphanageDirection);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -117,6 +122,11 @@ public class CarDriver : MonoBehaviour
         foreach (Renderer part in GetComponentsInChildren<Renderer>()) bounds.Encapsulate(part.bounds);
         halfLength = Mathf.Abs(bounds.extents.x * heading.x) + Mathf.Abs(bounds.extents.z * heading.z);
         halfWidth = Mathf.Abs(bounds.extents.x * heading.z) + Mathf.Abs(bounds.extents.z * heading.x);
+        NavMeshObstacle obstacle = gameObject.AddComponent<NavMeshObstacle>();
+        obstacle.carving = true;
+        obstacle.center = transform.InverseTransformPoint(bounds.center);
+        obstacle.size = Vector3.Scale(new Vector3(halfWidth * 2f, bounds.size.y, halfLength * 2f),
+            new Vector3(1f / transform.lossyScale.x, 1f / transform.lossyScale.y, 1f / transform.lossyScale.z));
 
         if (centre == null) BuildRoad();
 
@@ -403,7 +413,10 @@ public class CarDriver : MonoBehaviour
 
     bool Inside(float lo, float hi) => Overlap(station - halfLength, station + halfLength, lo, hi);
 
-    /// <summary>Slides the car's real footprint along its own path and returns the free distance before it touches any car, whatever its heading.</summary>
+    public static bool CarComing(Vector3 point, float radius) =>
+        cars.Any(c => c.velocity > 0.3f && (Flat(c.body.position) - Flat(point)).sqrMagnitude < radius * radius);
+
+    /// <summary>Slides the car's real footprint along its own path and returns the free distance before it touches any car or pedestrian, whatever its heading.</summary>
     float CarDistance()
     {
         yieldingTo = null;
@@ -421,6 +434,8 @@ public class CarDriver : MonoBehaviour
                 yieldingTo = other;
                 return d - stride - gap;
             }
+            if (Pedestrian.All.Any(p => Overlaps(ahead, new Box { centre = Flat(p.transform.position), forward = Vector3.forward, halfLength = PedestrianRadius, halfWidth = PedestrianRadius })))
+                return d - stride - PedestrianGap;
         }
         return float.PositiveInfinity;
     }
@@ -608,7 +623,7 @@ public class CarDriver : MonoBehaviour
 
     bool IsObstacle(Collider c) =>
         c is not TerrainCollider && c is not CharacterController && !c.transform.IsChildOf(streets)
-        && !c.GetComponentInParent<CarDriver>() && !c.GetComponentInParent<WagonHitch>();
+        && !c.GetComponentInParent<CarDriver>() && !c.GetComponentInParent<WagonHitch>() && !c.GetComponentInParent<Pedestrian>();
 
     static bool IsMoving(Collider c) =>
         c.attachedRigidbody && !c.attachedRigidbody.isKinematic;
@@ -653,7 +668,7 @@ public class CarDriver : MonoBehaviour
         l = Vector3.Dot(offset, Normal(i));
     }
 
-    static Vector3 Position(float s, float l)
+    public static Vector3 Position(float s, float l)
     {
         int i = Index(s);
         return centre[i] + tangent[i] * (s - i * Step) + Normal(i) * l;

@@ -28,4 +28,10 @@ public class WagonHitch : MonoBehaviour
     {
         hitch.connectedAnchor = dog.position;
     }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        if (collision.collider.GetComponentInParent<CarDriver>() && dog.TryGetComponent(out Cake cake))
+            cake.HitByCar();
+    }
 }

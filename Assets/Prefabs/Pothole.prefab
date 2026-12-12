@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1083389914653446950}
   - component: {fileID: 4427129380892469729}
   - component: {fileID: 2557888957393368154}
+  - component: {fileID: 7731940266512089342}
   m_Layer: 0
   m_Name: Pothole
   m_TagString: Untagged
@@ -74,6 +75,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CakeHazard
   effect: {fileID: 0}
+--- !u!114 &7731940266512089342
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2627498221482241193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35e95dc5ff2b64380880dd7ac5922847, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifierVolume
+  m_SerializedVersion: 0
+  m_Size: {x: 1.6, y: 1, z: 1.1}
+  m_Center: {x: 0, y: 0.25, z: 0}
+  m_Area: 1
+  m_AffectedAgents:
+  - -1
 --- !u!1 &2638661578043918401
 GameObject:
   m_ObjectHideFlags: 0

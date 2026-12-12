@@ -1,30 +1,64 @@
 using UnityEngine;
 
-/// <summary>The cake in the wagon, in frosted layers. Each hit knocks off one layer and updates the HUD meter.</summary>
+/// <summary>
+/// The cake in the wagon, in frosted layers. A puddle or pothole knocks off one layer; a car that touches the dog
+/// or the wagon knocks off carHitLayers; a pedestrian the dog bumps into knocks off pedestrianHitLayers.
+/// Each hit updates the HUD meter. At 0 layers the game over screen opens.
+/// </summary>
+[RequireComponent(typeof(CharacterController))]
 public class Cake : MonoBehaviour
 {
     [SerializeField] CakeMeter meter;
+    [SerializeField] GameOverScreen gameOver;
     [SerializeField] int layers = 5;
+    [SerializeField] int carHitLayers = 2;
+    [SerializeField] int pedestrianHitLayers = 1;
     [SerializeField] float hitCooldown = 1f;
 
     public int LayersLeft { get; private set; }
 
+    readonly Collider[] touching = new Collider[16];
+    CharacterController body;
     float lastHit = -Mathf.Infinity;
+    bool touchingCar, touchingPerson;
 
     void Start()
     {
+        body = GetComponent<CharacterController>();
         LayersLeft = layers;
         meter.Show(LayersLeft, false);
     }
 
-    public bool Hit()
+    void FixedUpdate()
+    {
+        float scale = transform.lossyScale.x;
+        Vector3 centre = transform.TransformPoint(body.center);
+        Vector3 up = transform.up * Mathf.Max(0f, body.height * 0.5f - body.radius) * scale;
+        int count = Physics.OverlapCapsuleNonAlloc(centre - up, centre + up, (body.radius + body.skinWidth) * scale + 0.05f, touching, ~0, QueryTriggerInteraction.Ignore);
+        bool car = false, person = false;
+        for (int i = 0; i < count; i++)
+        {
+            if (touching[i].GetComponentInParent<CarDriver>()) car = true;
+            if (touching[i].CompareTag("NPC")) person = true;
+        }
+        if (car && !touchingCar) HitByCar();
+        else if (person && !touchingPerson) Hit(pedestrianHitLayers);
+        touchingCar = car;
+        touchingPerson = person;
+    }
+
+    public bool HitByCar() => Hit(carHitLayers);
+
+    public bool Hit(int lost = 1)
     {
         if (LayersLeft == 0 || Time.time < lastHit + hitCooldown)
             return false;
 
         lastHit = Time.time;
-        LayersLeft--;
+        LayersLeft = Mathf.Max(0, LayersLeft - lost);
         meter.Show(LayersLeft, true);
+        if (LayersLeft == 0)
+            gameOver.Show();
         return true;
     }
 }

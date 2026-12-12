@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1448880412434406917}
   - component: {fileID: 2448916295883856616}
   - component: {fileID: 4455966875922517338}
+  - component: {fileID: 7731940266512089341}
   m_Layer: 0
   m_Name: Puddle
   m_TagString: Untagged
@@ -70,6 +71,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CakeHazard
   effect: {fileID: 8585649807550039280, guid: 224c4574d4d272a4b92df19ede61b338, type: 3}
+--- !u!114 &7731940266512089341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 118006189242021030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35e95dc5ff2b64380880dd7ac5922847, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifierVolume
+  m_SerializedVersion: 0
+  m_Size: {x: 2.4, y: 1, z: 1.4}
+  m_Center: {x: 0, y: 0.25, z: 0}
+  m_Area: 1
+  m_AffectedAgents:
+  - -1
 --- !u!1 &8106279067831293260
 GameObject:
   m_ObjectHideFlags: 0

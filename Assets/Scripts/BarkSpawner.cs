@@ -1,41 +1,61 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>Click to spawn a bark where the cursor ray hits. The bark points from the dog toward the click.</summary>
+/// <summary>
+/// Press Bark (B, or B on a gamepad) to bark. The burst always sits at the same depth from the camera (fixed Z), on the
+/// line from the camera through the dog's mouth, so the dog never hides it and it is always the same size on screen.
+/// It is moved toward the side the dog faces on screen so its tail starts at the mouth. Every enemy within range of the
+/// dog runs off.
+/// </summary>
 public class BarkSpawner : MonoBehaviour
 {
+    public static event Action<BarkSpawner> Barked;
+
     [SerializeField] Transform dog;
     [SerializeField] Sprite[] barks;
-    [SerializeField] float lifetime = 1f;
+    [SerializeField] float lifetime = 0.45f;
+    [SerializeField, Range(0.05f, 0.6f)] float screenSize = 0.35f;
+    [SerializeField] Vector3 mouth = new(0f, 0.7f, 0.6f);
+    [SerializeField] float depth = 2f;
+    [SerializeField, Range(0f, 0.5f)] float tail = 0.45f;
+    [SerializeField] float range = 8f;
 
     Camera cam;
-    InputAction attack;
+    InputAction bark;
 
     void Awake()
     {
         cam = GetComponent<Camera>();
-        attack = InputSystem.actions.FindAction("Player/Attack");
+        bark = InputSystem.actions.FindAction("Player/Bark");
     }
 
     void Update()
     {
-        if (!attack.WasPressedThisFrame())
+        if (!bark.WasPressedThisFrame())
             return;
 
-        Vector2 mouse = Pointer.current.position.ReadValue();
-        Ray ray = cam.ScreenPointToRay(mouse);
-        if (!Physics.Raycast(ray, out RaycastHit hit))
-            return;
+        Vector3 head = dog.TransformPoint(mouth);
+        Vector2 facing = (cam.WorldToScreenPoint(head + dog.forward) - cam.WorldToScreenPoint(head)).normalized;
+        float angle = Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg;
+        Sprite sprite = barks[(Mathf.RoundToInt(angle / 45f) + 8) % 8];
 
-        Vector2 dogOnScreen = cam.WorldToScreenPoint(dog.position);
-        Vector2 direction = mouse - dogOnScreen;
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        int index = (Mathf.RoundToInt(angle / 45f) + 8) % 8;
+        Ray ray = cam.ScreenPointToRay(cam.WorldToScreenPoint(head));
+        float height = 2f * depth * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * screenSize;
+        Vector3 point = ray.GetPoint(depth / Vector3.Dot(ray.direction, cam.transform.forward))
+            + (cam.transform.right * facing.x + cam.transform.up * facing.y) * (height * tail);
 
-        GameObject bark = new GameObject("Bark");
-        bark.AddComponent<SpriteRenderer>().sprite = barks[index];
-        bark.transform.position = hit.point - ray.direction * 0.5f;
-        bark.transform.rotation = cam.transform.rotation;
-        Destroy(bark, lifetime);
+        GameObject burst = new GameObject("Bark");
+        burst.AddComponent<SpriteRenderer>().sprite = sprite;
+        burst.transform.SetPositionAndRotation(point, cam.transform.rotation);
+        burst.transform.localScale = Vector3.one * (height / sprite.bounds.size.y);
+        Destroy(burst, lifetime);
+
+        Barked?.Invoke(this);
     }
+
+    public Vector3 Dog => dog.position;
+
+    /// <summary>True when the point is within range of the dog.</summary>
+    public bool Hears(Vector3 point) => (point - dog.position).sqrMagnitude <= range * range;
 }
