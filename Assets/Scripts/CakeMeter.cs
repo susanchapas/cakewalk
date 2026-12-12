@@ -1,15 +1,13 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>HUD cake meter on one line: icon, one frosted pill per layer with drifting sprinkles, and the count. Pops when a layer is lost. At 2 layers or less the card widens for a WOBBLY tag and pulses peony; at 1 layer the icon rocks.</summary>
+/// <summary>HUD cake meter on one line: icon and one frosted pill per layer with drifting sprinkles. Pops when a layer is lost. At 2 layers or less the card widens for a WOBBLY tag and pulses peony; at 1 layer the icon rocks.</summary>
 public class CakeMeter : MonoBehaviour
 {
     [SerializeField] Image[] layers;
     [SerializeField] RawImage[] sprinkles;
     [SerializeField] Sprite fullLayer;
     [SerializeField] Sprite emptyLayer;
-    [SerializeField] TMP_Text count;
     [SerializeField] RectTransform icon;
     [SerializeField] Image dangerFace;
     [SerializeField] GameObject warningTag;
@@ -51,7 +49,6 @@ public class CakeMeter : MonoBehaviour
             layers[i].sprite = i < left ? fullLayer : emptyLayer;
             sprinkles[i].enabled = i < left;
         }
-        count.text = $"{left}/{layers.Length}";
         if (pop)
             scale = popScale;
     }

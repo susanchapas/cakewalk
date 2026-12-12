@@ -104,30 +104,14 @@ def star_svg(name, earned):
     W = H = 160
     cx, cy, R = 80, 82, 54
     p = star_path(cx, cy, R)
-    shape = f'<path d="{p}"/>'
     face = SUN if earned else "#E9DFD6"
-    inner = (f'<clipPath id="sc"><path d="{p}"/></clipPath>' + gloss("sg", cy - R, 2 * R))
-    if earned:
-        eyes = (f'<ellipse cx="{cx - 13}" cy="{cy + 2}" rx="4.2" ry="5.4" fill="{MOCHA}"/><ellipse cx="{cx + 13}" cy="{cy + 2}" rx="4.2" ry="5.4" fill="{MOCHA}"/>'
-                f'<circle cx="{cx - 14.3}" cy="{cy - .4}" r="1.7" fill="#FFF"/><circle cx="{cx + 11.7}" cy="{cy - .4}" r="1.7" fill="#FFF"/>'
-                f'<path d="M{cx - 5} {cy + 10}Q{cx} {cy + 15} {cx + 5} {cy + 10}" fill="none" stroke="{MOCHA}" stroke-width="2.6" stroke-linecap="round"/>')
-        blush = PEONY
-    else:
-        eyes = (f'<path d="M{cx - 18} {cy + 3}Q{cx - 13} {cy + 7} {cx - 8} {cy + 3}M{cx + 8} {cy + 3}Q{cx + 13} {cy + 7} {cx + 18} {cy + 3}" fill="none" stroke="{COCOA}" stroke-width="2.6" stroke-linecap="round"/>'
-                f'<path d="M{cx - 3} {cy + 12}H{cx + 3}" stroke="{COCOA}" stroke-width="2.4" stroke-linecap="round"/>')
-        blush = "#E3C9C2"
+    inner = f'<clipPath id="sc"><path d="{p}"/></clipPath>' + gloss("sg", cy - R, 2 * R)
     art = (f'<path d="{p}" fill="{face}" stroke="{face}" stroke-width="2" stroke-linejoin="round"/>'
            f'<g clip-path="url(#sc)"><rect x="0" y="0" width="{W}" height="{H}" fill="url(#sg)"/>'
            f'<path d="M0 0H160V160H0ZM{star_path(cx, cy + 5, R)[1:]}" fill="{MOCHA}" fill-opacity=".12" fill-rule="evenodd"/></g>'
            f'<ellipse cx="{cx - 20}" cy="{cy - 22}" rx="9" ry="4.6" fill="#FFF" fill-opacity=".85" transform="rotate(-38 {cx - 20} {cy - 22})"/>'
-           f'<circle cx="{cx - 9}" cy="{cy - 30}" r="2.8" fill="#FFF" fill-opacity=".85"/>'
-           f'<ellipse cx="{cx - 23}" cy="{cy + 10}" rx="6" ry="3.4" fill="{blush}"/><ellipse cx="{cx + 23}" cy="{cy + 10}" rx="6" ry="3.4" fill="{blush}"/>{eyes}')
-    sd, sb = sticker("st", shape, art, rim=16, line=5, shadow_blur=5, shadow_dy=6)
-    twinkle = ""
-    if earned:
-        twinkle = "".join(f'<path d="{sparkle_path(x, y, r)}" fill="#FFF" stroke="{CINN}" stroke-width="1.6" stroke-linejoin="round"/>'
-                          for x, y, r in [(136, 30, 10), (24, 128, 7), (146, 112, 5)])
-    body = sb + twinkle
+           f'<circle cx="{cx - 9}" cy="{cy - 30}" r="2.8" fill="#FFF" fill-opacity=".85"/>')
+    sd, body = sticker("st", f'<path d="{p}"/>', art, rim=16, line=5, shadow_blur=5, shadow_dy=6)
     if not earned:
         body = f'<g opacity=".45">{body}</g>'
     return doc(name, W, H, inner + sd, body)
@@ -153,16 +137,17 @@ def cake_icon(tx, ty, s):
 
 
 def treat_icon(tx, ty, s):
-    """Dog treat bone with a face, peachy jam, 64-unit box."""
-    bone = "M18 24A7 7 0 1 1 22 15A7 7 0 0 1 28 22H36A7 7 0 0 1 42 15A7 7 0 1 1 46 24A7 7 0 1 1 46 40A7 7 0 1 1 42 49A7 7 0 0 1 36 42H28A7 7 0 0 1 22 49A7 7 0 1 1 18 40A7 7 0 1 1 18 24Z"
-    shape = f'<path d="{bone}" transform="rotate(-18 32 32)"/>'
-    art = (f'<g transform="rotate(-18 32 32)"><path d="{bone}" fill="#FFB07C"/>'
-           f'<path d="M14 34Q32 40 50 34V40A7 7 0 1 1 46 40A7 7 0 1 1 42 49A7 7 0 0 1 36 42H28A7 7 0 0 1 22 49A7 7 0 1 1 18 40Z" fill="{TOMATO}" fill-opacity=".55"/>'
-           f'<ellipse cx="18" cy="22" rx="3.4" ry="1.8" fill="#FFF" fill-opacity=".85" transform="rotate(-30 18 22)"/>'
-           f'<circle cx="27" cy="30" r="1.9" fill="{MOCHA}"/><circle cx="37" cy="30" r="1.9" fill="{MOCHA}"/>'
-           f'<path d="M29.5 34Q32 36.5 34.5 34" fill="none" stroke="{MOCHA}" stroke-width="1.6" stroke-linecap="round"/>'
-           f'<ellipse cx="23.5" cy="34" rx="2.3" ry="1.3" fill="{PEONY}"/><ellipse cx="40.5" cy="34" rx="2.3" ry="1.3" fill="{PEONY}"/></g>')
-    d, b = sticker(f"tr{tx}", shape, art, rim=11, line=5, shadow_blur=2, shadow_dy=3)
+    """Dog treat bone, peachy jam, 64-unit box."""
+    shapes = ('<rect x="15" y="26" width="34" height="12" rx="3"/><circle cx="15" cy="23" r="8"/><circle cx="15" cy="41" r="8"/>'
+              '<circle cx="49" cy="23" r="8"/><circle cx="49" cy="41" r="8"/>')
+    tilt = "rotate(-24 32 32)"
+    art = (f'<clipPath id="bn{tx}">{shapes}</clipPath>'
+           f'<g transform="{tilt}"><g fill="#FFB07C">{shapes}</g>'
+           f'<g clip-path="url(#bn{tx})"><rect x="0" y="35" width="64" height="20" fill="{TOMATO}" fill-opacity=".45"/></g>'
+           f'<ellipse cx="13" cy="20" rx="3.6" ry="2" fill="#FFF" fill-opacity=".85" transform="rotate(-35 13 20)"/>'
+           f'<rect x="22" y="28.5" width="10" height="2.6" rx="1.3" fill="#FFF" fill-opacity=".7"/>'
+           f'<circle cx="47" cy="20.5" r="1.4" fill="#FFF" fill-opacity=".8"/></g>')
+    d, b = sticker(f"tr{tx}", f'<g transform="{tilt}">{shapes}</g>', art, rim=11, line=5, shadow_blur=2, shadow_dy=3)
     return d, f'<g transform="translate({tx} {ty}) scale({s})">{b}</g>'
 
 
@@ -255,7 +240,7 @@ def piece(rng, x, y):
 
 W, H = 880, 980
 FACE = (124, 128, 632, 720, 36)
-STARS = [(214, 456, 90), (312, 432, 118), (440, 400, 160), (568, 432, 118), (666, 456, 90)]
+STARS = [(250, 456, 90), (332, 432, 118), (440, 400, 160), (548, 432, 118), (630, 456, 90)]
 PILL_X, PILL_W, PILL_H = 150, 580, 64
 CAKE_Y, TREAT_Y = 520, 610
 TRACK = (308, 533, 318, 38)

@@ -31,7 +31,11 @@ public class WinScreen : MonoBehaviour
     public void Show(int layersLeft, int treats)
     {
         gameObject.SetActive(true);
-        Time.timeScale = 0;
+        if (!gameObject.activeInHierarchy)
+        {
+            Debug.LogError($"{name} has a turned-off parent, so the win card cannot show. Move it to the top of the Hierarchy.", this);
+            return;
+        }
         cardScale = 0.9f;
         cardVelocity = 0;
         starScale = new float[stars.Length];
@@ -47,6 +51,7 @@ public class WinScreen : MonoBehaviour
         treatCount.text = treats.ToString();
         shownAt = Time.unscaledTime;
         EventSystem.current.SetSelectedGameObject(playAgainButton);
+        Time.timeScale = 0;
     }
 
     void Update()

@@ -1,23 +1,26 @@
 using UnityEngine;
 
-/// <summary>The trigger in front of Emma. When the dog walks in with cake left, the win screen opens with the layers left and the treats collected.</summary>
-[RequireComponent(typeof(Collider))]
+/// <summary>The spot in front of Emma. When the dog comes within radius (flat distance, height ignored) with cake left, the win screen opens with the layers left and the treats collected.</summary>
 public class DeliveryZone : MonoBehaviour
 {
+    [SerializeField] Cake cake;
     [SerializeField] WinScreen winScreen;
+    [SerializeField] float radius = 3f;
 
-    bool delivered;
-
-    void Awake() => GetComponent<Collider>().isTrigger = true;
-
-    void OnTriggerEnter(Collider other)
+    void Update()
     {
-        Cake cake = other.GetComponent<Cake>();
-        DogController dog = other.GetComponent<DogController>();
-        if (delivered || cake == null || dog == null || cake.LayersLeft == 0)
+        Vector3 offset = cake.transform.position - transform.position;
+        offset.y = 0;
+        if (cake.LayersLeft == 0 || offset.sqrMagnitude > radius * radius)
             return;
 
-        delivered = true;
-        winScreen.Show(cake.LayersLeft, dog.treats);
+        enabled = false;
+        winScreen.Show(cake.LayersLeft, cake.GetComponent<DogController>().treats);
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireSphere(transform.position, radius);
     }
 }

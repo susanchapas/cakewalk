@@ -8,7 +8,7 @@ public class SprinkleRain : MonoBehaviour
     [SerializeField] Sprite[] sprinkles;
     [SerializeField] int count = 140;
     [SerializeField] Vector2 sizeRange = new(0.8f, 1.4f);
-    [SerializeField] Vector2 fallSpeed = new(0.12f, 0.24f);
+    [SerializeField] Vector2 fallSpeed = new(0.15f, 0.3f);
     [SerializeField] Vector2 spinSpeed = new(90f, 300f);
     [SerializeField] float swayWidth = 24f;
     [SerializeField] float swaySpeed = 1.5f;
@@ -37,7 +37,7 @@ public class SprinkleRain : MonoBehaviour
             pieces[i].SetParent(area, false);
             pieces[i].sizeDelta = image.sprite.rect.size / 2 * Random.Range(sizeRange.x, sizeRange.y);
             pieces[i].localRotation = Quaternion.Euler(0, 0, Random.Range(0f, 360f));
-            spots[i] = new Vector2(Random.value, Random.Range(1.05f, 2.2f));
+            spots[i] = new Vector2(Random.value, Random.Range(1.02f, 1.6f));
             speed[i] = Random.Range(fallSpeed.x, fallSpeed.y);
             spin[i] = Random.Range(spinSpeed.x, spinSpeed.y) * (Random.value < 0.5f ? -1 : 1);
             phase[i] = Random.Range(0f, 2 * Mathf.PI);
