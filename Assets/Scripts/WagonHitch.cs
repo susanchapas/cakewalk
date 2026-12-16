@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>
 /// Tows the wagon behind the dog like a trailer. The hitch point stays on the dog, so the wagon can never come loose,
 /// and the wagon body swings around it on turns. The wagon is kinematic: it rides the ground below it (curbs, ramps,
-/// slopes), pushes loose props aside and never snags. A car that touches the wagon knocks off cake layers and shoves the dog.
+/// slopes) and lifts as high as the dog jumps. It pushes loose props aside and never snags. A car that touches the wagon knocks off cake layers and shoves the dog.
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 public class WagonHitch : MonoBehaviour
@@ -19,7 +19,7 @@ public class WagonHitch : MonoBehaviour
     Cake cake;
     DogController dogController;
     Vector3 hitch;
-    float hitchYaw, rideHeight;
+    float hitchYaw, rideHeight, dogHeight, rideY;
     bool touchingCar;
 
     void Start()
@@ -30,11 +30,16 @@ public class WagonHitch : MonoBehaviour
         parts = GetComponentsInChildren<Collider>();
         cake = dog.GetComponent<Cake>();
         dogController = dog.GetComponent<DogController>();
+        Collider dogCollider = dog.GetComponent<Collider>();
+        foreach (Collider part in parts)
+            Physics.IgnoreCollision(dogCollider, part);
 
         hitch = Quaternion.Inverse(transform.rotation) * (dog.position - transform.position);
         hitch.y = 0;
         hitchYaw = Mathf.Atan2(hitch.x, hitch.z) * Mathf.Rad2Deg;
         rideHeight = Ground(transform.position, out _) is float y ? transform.position.y - y : 0;
+        dogHeight = Ground(dog.position, out _) is float d ? dog.position.y - d : 0;
+        rideY = transform.position.y;
     }
 
     void FixedUpdate()
@@ -43,14 +48,15 @@ public class WagonHitch : MonoBehaviour
         toDog.y = 0;
         Quaternion yaw = Quaternion.Euler(0, Mathf.Atan2(toDog.x, toDog.z) * Mathf.Rad2Deg - hitchYaw, 0);
         Vector3 position = dog.position - yaw * hitch;
-        position.y = body.position.y;
 
         Vector3 normal = Vector3.up;
-        if (Ground(position, out Vector3 n) is float ground)
+        if (Ground(new Vector3(position.x, rideY, position.z), out Vector3 n) is float ground)
         {
             normal = n;
-            position.y = Mathf.Lerp(position.y, ground + rideHeight, 1 - Mathf.Exp(-groundFollow * Time.fixedDeltaTime));
+            rideY = Mathf.Lerp(rideY, ground + rideHeight, 1 - Mathf.Exp(-groundFollow * Time.fixedDeltaTime));
         }
+        float jump = Ground(dog.position, out _) is float d ? Mathf.Max(0, dog.position.y - d - dogHeight) : 0;
+        position.y = rideY + jump;
         Quaternion tilt = Quaternion.Slerp(body.rotation * Quaternion.Inverse(Quaternion.Euler(0, body.rotation.eulerAngles.y, 0)),
             Quaternion.FromToRotation(Vector3.up, normal), 1 - Mathf.Exp(-tiltFollow * Time.fixedDeltaTime));
 
