@@ -13,6 +13,8 @@ public class DogController : MonoBehaviour
     [SerializeField] float jumpSpeed = 7f;
     [SerializeField] float gravity = -20f;
     [SerializeField] float pushForce = 40f;
+    [SerializeField] float knockbackSpeed = 10f;
+    [SerializeField] float knockbackRecovery = 4f;
 
     const int Idle = 0, Walk = 2, Run = 4;
 
@@ -24,6 +26,7 @@ public class DogController : MonoBehaviour
     InputAction sprint;
     Transform cam;
     float verticalSpeed;
+    Vector3 knockback;
 
     void Awake()
     {
@@ -38,7 +41,8 @@ public class DogController : MonoBehaviour
 
     void Update()
     {
-        Vector2 input = move.ReadValue<Vector2>();
+        bool stunned = knockback.sqrMagnitude > 1f;
+        Vector2 input = stunned ? Vector2.zero : move.ReadValue<Vector2>();
 
         Vector3 camForward = cam.forward;
         camForward.y = 0;
@@ -64,8 +68,9 @@ public class DogController : MonoBehaviour
         if (running)
             speed = runSpeed;
 
-        Vector3 velocity = transform.forward * (Mathf.Min(direction.magnitude, 1) * speed) + Vector3.up * verticalSpeed;
+        Vector3 velocity = transform.forward * (Mathf.Min(direction.magnitude, 1) * speed) + Vector3.up * verticalSpeed + knockback;
         body.Move(velocity * Time.deltaTime);
+        knockback = Vector3.Lerp(knockback, Vector3.zero, 1 - Mathf.Exp(-knockbackRecovery * Time.deltaTime));
 
         int animation = Idle;
         if (moving && running)
@@ -73,6 +78,14 @@ public class DogController : MonoBehaviour
         else if (moving)
             animation = Walk;
         animator.SetInteger("AnimationID", animation);
+    }
+
+    /// <summary>Shoves the dog away from a heavy hit at <paramref name="from"/>. The dog loses control until it slows down.</summary>
+    public void Knockback(Vector3 from)
+    {
+        Vector3 away = transform.position - from;
+        away.y = 0;
+        knockback = away.normalized * knockbackSpeed;
     }
 
     void OnControllerColliderHit(ControllerColliderHit hit)

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+<title>pause-menu-preview</title>
+<defs><linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB2F0"/><stop offset=".55" stop-color="#FFF8F1"/><stop offset=".56" stop-color="#C9DB5A"/><stop offset="1" stop-color="#9DB04A"/></linearGradient></defs>
+<rect width="1920" height="1080" fill="url(#gm)"/><image href="file:///Users/susanchapas/code/cakewalk/Assets/UI%20Images/Pause/pause-button-rest.png" x="1768" y="28" width="128" height="128"/><rect width="1920" height="1080" fill="#4A3028" fill-opacity=".45"/><image href="file:///Users/susanchapas/code/cakewalk/Assets/UI%20Images/Pause/pause-card.png" x="310.0" y="95.0" width="1300" height="890"/><image href="file:///Users/susanchapas/code/cakewalk/Assets/UI%20Images/Pause/resume-button-selected.png" x="389.0" y="513.0" width="474" height="142"/><image href="file:///Users/susanchapas/code/cakewalk/Assets/UI%20Images/Pause/restart-button-rest.png" x="389.0" y="633.0" width="474" height="142"/>
+</svg>

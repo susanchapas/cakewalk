@@ -5,7 +5,7 @@ using UnityEngine.AI;
 
 /// <summary>
 /// Drives the car along the road tiles under Streets. It keeps right, plans a path around things in the road,
-/// keeps a gap to any car in its path, and U-turns at each dead end.
+/// keeps a gap to any car in its path, and U-turns at each dead end early enough to stay off the sidewalk past it.
 /// Traffic law: cars heading to the orphanage always have the right of way. Cars heading to the bakery wait
 /// before each corner and each obstacle while an orphanage-bound car is in it or coming to it. A corner counts
 /// only if a car that turns there swings wider than its lane; an obstacle counts only if the lane left beside
@@ -75,6 +75,9 @@ public class CarDriver : MonoBehaviour
     static readonly List<Zone> zones = new();
     static readonly Collider[] hits = new Collider[16];
     static readonly List<Vector4> obstacleSpans = new();
+    static readonly List<CarDriver> nearCars = new();
+    static readonly List<Box> nearBoxes = new();
+    static readonly List<Vector3> nearPeople = new();
     static GameObject[] npcs = { };
     static float moversUpdated;
     static int orphanageDirection;
@@ -84,7 +87,7 @@ public class CarDriver : MonoBehaviour
     float station, lateral, targetLateral, velocity;
     float turn = -1f;
     int direction = 1;
-    readonly Zone pass = new();
+    readonly Zone pass = new(), obstacle = new();
     bool crossing, held, detour, passBlocked;
     float backedUntil, stuckTime;
     CarDriver yieldingTo, backBlockedBy;
@@ -181,7 +184,7 @@ public class CarDriver : MonoBehaviour
             {
                 turn = -1f;
                 direction = -direction;
-                station = direction > 0 ? 0f : RoadLength;
+                station = direction > 0 ? TurnInset : RoadLength - TurnInset;
                 lateral = targetLateral = Preferred;
             }
             else
@@ -196,9 +199,9 @@ public class CarDriver : MonoBehaviour
             velocity = Accelerate(limit, dt);
             station += direction * velocity * dt;
             lateral = Mathf.MoveTowards(lateral, targetLateral, Mathf.Max(0.8f, velocity * 0.5f) * dt);
-            if (direction > 0 ? station >= RoadLength : station <= 0f)
+            if (direction > 0 ? station >= RoadLength - TurnInset : station <= TurnInset)
             {
-                station = direction > 0 ? RoadLength : 0f;
+                station = direction > 0 ? RoadLength - TurnInset : TurnInset;
                 turn = 0f;
                 planned = -1;
                 targetLateral = -Preferred;
@@ -255,7 +258,12 @@ public class CarDriver : MonoBehaviour
         passBlocked = uses && !crossing;
         if (uses && !crossing) reachable = Solve(start, true);
         planned = reachable;
-        detour &= OffRoad(start) || path.Take(reachable + 1).Any(OffRoad);
+        if (detour && !OffRoad(start))
+        {
+            bool off = false;
+            for (int k = 0; k <= reachable && !off; k++) off = OffRoad(path[k]);
+            detour = off;
+        }
 
         if (path[0] != start)
         {
@@ -271,7 +279,7 @@ public class CarDriver : MonoBehaviour
     {
         for (int j = 0; j < options.Length; j++) cost[0, j] = float.PositiveInfinity;
         cost[0, start] = 0f;
-        foreach (int side in new[] { -1, 1 })
+        for (int side = -1; side <= 1; side += 2)
             for (int j = start + side; j >= 0 && j < options.Length && (bodyOccupied[0] & bodyMasks[j]) == 0 && !Closed(j, ownSideOnly); j += side)
                 cost[0, j] = Mathf.Abs(j - start) * 10f;
 
@@ -310,7 +318,13 @@ public class CarDriver : MonoBehaviour
 
     bool OffRoad(int option) => Mathf.Abs(CellLateral(options[option])) + halfWidth > roadHalfWidth + 0.05f;
 
-    bool NpcNear() => npcs.Any(n => n && (Flat(n.transform.position) - Flat(body.position)).sqrMagnitude < planDistance * planDistance);
+    bool NpcNear()
+    {
+        Vector3 me = Flat(body.position);
+        foreach (GameObject n in npcs)
+            if (n && (Flat(n.transform.position) - me).sqrMagnitude < planDistance * planDistance) return true;
+        return false;
+    }
 
     bool Crosses(int option) => direction * CellLateral(options[option]) - halfWidth < -0.05f;
 
@@ -334,8 +348,9 @@ public class CarDriver : MonoBehaviour
     {
         float exit = halfLength * 2f + gap;
         float aheadLo = direction < 0 ? lo - exit : lo, aheadHi = direction > 0 ? hi + exit : hi;
-        return !cars.Any(c => c.direction != direction && c.Inside(lo, hi))
-            && !cars.Any(c => c != this && c.direction == direction && c.velocity < 0.3f && c.Inside(aheadLo, aheadHi));
+        foreach (CarDriver c in cars)
+            if (c.direction != direction ? c.Inside(lo, hi) : c != this && c.velocity < 0.3f && c.Inside(aheadLo, aheadHi)) return false;
+        return true;
     }
 
     void Mark(float s0, float s1, float l0, float l1)
@@ -354,15 +369,35 @@ public class CarDriver : MonoBehaviour
     {
         float nearest = float.PositiveInfinity;
         float front = station + direction * halfLength;
-        IEnumerable<Zone> points = Priority
-            ? zones.Where(z => z.exclusive).Concat(cars.Where(c => c.crossing && !c.Priority).Select(c => c.pass))
-            : zones.Concat(Obstacles());
-        foreach (Zone z in points)
+        bool priority = Priority;
+        foreach (Zone z in zones)
+            if (!priority || z.exclusive) Check(z);
+        if (priority)
+        {
+            foreach (CarDriver c in cars)
+                if (c.crossing && !c.Priority) Check(c.pass);
+            return nearest;
+        }
+        foreach (Vector4 o in obstacleSpans) CheckObstacle(o);
+        foreach (Mover m in movers)
+            if (m.collider && m.collider.enabled && Mathf.Abs(m.lateral) - m.halfLat < roadHalfWidth)
+                CheckObstacle(new Vector4(m.station - m.halfLong, m.station + m.halfLong, m.lateral - m.halfLat, m.lateral + m.halfLat));
+        return nearest;
+
+        void Check(Zone z)
         {
             float entry = direction > 0 ? z.start - front : front - z.end;
             if (entry >= 0f && entry <= planDistance && MustWait(z)) nearest = Mathf.Min(nearest, entry - waitBack);
         }
-        return nearest;
+
+        void CheckObstacle(Vector4 o)
+        {
+            if (!Narrows(o)) return;
+            float clear = halfLength * 2f + waitBack;
+            obstacle.start = o.x - clear;
+            obstacle.end = o.y + clear;
+            Check(obstacle);
+        }
     }
 
     /// <summary>
@@ -372,14 +407,23 @@ public class CarDriver : MonoBehaviour
     /// </summary>
     bool MustWait(Zone z)
     {
-        if (z.exclusive) return cars.Any(c => c != this && c.Inside(z.start, z.end));
+        if (z.exclusive)
+        {
+            foreach (CarDriver c in cars)
+                if (c != this && c.Inside(z.start, z.end)) return true;
+            return false;
+        }
         if (Priority) return true;
         float lo = direction > 0 ? z.start : z.start - planDistance, hi = direction > 0 ? z.end + planDistance : z.end;
         float exit = halfLength * 2f + gap + waitBack;
         float afterLo = direction > 0 ? z.end : z.start - exit, afterHi = direction > 0 ? z.end + exit : z.start;
         bool tight = !z.corner || TooWide(z);
-        return cars.Any(c => c.Priority && !c.held && (tight || c.TooWide(z)) && (c.Inside(z.start, z.end) || (c.velocity > 0.3f && c.Inside(lo, hi))))
-            || (tight && cars.Any(c => c != this && c.direction == direction && c.velocity < 1f && c.Inside(afterLo, afterHi)));
+        foreach (CarDriver c in cars)
+            if (c.Priority && !c.held && (tight || c.TooWide(z)) && (c.Inside(z.start, z.end) || (c.velocity > 0.3f && c.Inside(lo, hi)))) return true;
+        if (!tight) return false;
+        foreach (CarDriver c in cars)
+            if (c != this && c.direction == direction && c.velocity < 1f && c.Inside(afterLo, afterHi)) return true;
+        return false;
     }
 
     bool TooWide(Zone z) => halfWidth * 2f + Swing(z.start, z.end) > roadHalfWidth - Cell;
@@ -392,20 +436,11 @@ public class CarDriver : MonoBehaviour
         return halfLength * halfLength * k / (2f * Mathf.Max(0.3f, 1f - laneOffset * k));
     }
 
-    /// <summary>The obstacles that leave a lane too narrow for a car, so that a car must use the oncoming lane to get past.</summary>
-    IEnumerable<Zone> Obstacles()
+    /// <summary>True if the obstacle leaves a lane too narrow for a car, so that a car must use the oncoming lane to get past.</summary>
+    bool Narrows(Vector4 o)
     {
-        float clear = halfLength * 2f + waitBack;
-        return obstacleSpans
-            .Concat(movers
-                .Where(m => m.collider && m.collider.enabled && Mathf.Abs(m.lateral) - m.halfLat < roadHalfWidth)
-                .Select(m => new Vector4(m.station - m.halfLong, m.station + m.halfLong, m.lateral - m.halfLat, m.lateral + m.halfLat)))
-            .Where(o =>
-            {
-                float room = halfWidth * 2f + Cell * 2f + Swing(o.x, o.y);
-                return LaneRoom(o.z, o.w, 0f, roadHalfWidth) < room || LaneRoom(o.z, o.w, -roadHalfWidth, 0f) < room;
-            })
-            .Select(o => new Zone { start = o.x - clear, end = o.y + clear });
+        float room = halfWidth * 2f + Cell * 2f + Swing(o.x, o.y);
+        return LaneRoom(o.z, o.w, 0f, roadHalfWidth) < room || LaneRoom(o.z, o.w, -roadHalfWidth, 0f) < room;
     }
 
     static float LaneRoom(float l0, float l1, float lo, float hi) =>
@@ -413,37 +448,67 @@ public class CarDriver : MonoBehaviour
 
     bool Inside(float lo, float hi) => Overlap(station - halfLength, station + halfLength, lo, hi);
 
-    public static bool CarComing(Vector3 point, float radius) =>
-        cars.Any(c => c.velocity > 0.3f && (Flat(c.body.position) - Flat(point)).sqrMagnitude < radius * radius);
+    public static bool CarComing(Vector3 point, float radius)
+    {
+        foreach (CarDriver c in cars)
+            if (c.velocity > 0.3f && (Flat(c.body.position) - Flat(point)).sqrMagnitude < radius * radius) return true;
+        return false;
+    }
 
     /// <summary>Slides the car's real footprint along its own path and returns the free distance before it touches any car or pedestrian, whatever its heading.</summary>
     float CarDistance()
     {
         yieldingTo = null;
         Box me = Footprint();
+        float range = planDistance * 2f + sidewalkHalfWidth * 2f + halfLength + halfWidth;
+        nearCars.Clear();
+        nearBoxes.Clear();
+        foreach (CarDriver other in cars)
+        {
+            if (other == this) continue;
+            Box them = other.Footprint();
+            float r = range + other.halfLength + other.halfWidth;
+            if ((them.centre - me.centre).sqrMagnitude > r * r || (Overlaps(me, them) && Vector3.Dot(them.centre - me.centre, me.forward) < 0f)) continue;
+            nearCars.Add(other);
+            nearBoxes.Add(them);
+        }
+        nearPeople.Clear();
+        float people = range + PedestrianRadius * 2f;
+        foreach (Pedestrian p in Pedestrian.All)
+        {
+            Vector3 at = Flat(p.transform.position);
+            if ((at - me.centre).sqrMagnitude <= people * people) nearPeople.Add(at);
+        }
+        if (nearCars.Count == 0 && nearPeople.Count == 0) return float.PositiveInfinity;
+
         float stride = Step * 0.5f;
         for (float d = stride; d <= planDistance; d += stride)
         {
             if (!PoseAhead(d, out Vector3 at, out Vector3 heading)) break;
             Box ahead = new() { centre = at, forward = heading, halfLength = halfLength, halfWidth = halfWidth };
-            foreach (CarDriver other in cars)
+            for (int i = 0; i < nearBoxes.Count; i++)
             {
-                if (other == this) continue;
-                Box them = other.Footprint();
-                if (!Overlaps(ahead, them) || (Overlaps(me, them) && Vector3.Dot(them.centre - me.centre, me.forward) < 0f)) continue;
-                yieldingTo = other;
+                if (!Overlaps(ahead, nearBoxes[i])) continue;
+                yieldingTo = nearCars[i];
                 return d - stride - gap;
             }
-            if (Pedestrian.All.Any(p => Overlaps(ahead, new Box { centre = Flat(p.transform.position), forward = Vector3.forward, halfLength = PedestrianRadius, halfWidth = PedestrianRadius })))
-                return d - stride - PedestrianGap;
+            foreach (Vector3 person in nearPeople)
+                if (Overlaps(ahead, new Box { centre = person, forward = Vector3.forward, halfLength = PedestrianRadius, halfWidth = PedestrianRadius }))
+                    return d - stride - PedestrianGap;
         }
         return float.PositiveInfinity;
     }
 
-    bool InTheWay() =>
-        velocity < 0.3f && cars.Any(c => c.backBlockedBy == this
-            || (c.direction != direction && c.yieldingTo == this && c.Outranks(this))
-            || (held && c.direction != direction && c.passBlocked && Inside(c.pass.start, c.pass.end)));
+    bool InTheWay()
+    {
+        if (velocity >= 0.3f) return false;
+        foreach (CarDriver c in cars)
+            if (c.backBlockedBy == this
+                || (c.direction != direction && c.yieldingTo == this && c.Outranks(this))
+                || (held && c.direction != direction && c.passBlocked && Inside(c.pass.start, c.pass.end)))
+                return true;
+        return false;
+    }
 
     /// <summary>Reverses a little along the lane, if nothing is behind the car.</summary>
     bool BackUp(float dt)
@@ -454,8 +519,14 @@ public class CarDriver : MonoBehaviour
         if (Blocked(Mathf.Min(rear, clear), Mathf.Max(rear, clear), lateral - halfWidth, lateral + halfWidth)) return false;
         Box me = Footprint(), behind = me;
         behind.centre = Position(station - direction * gap, lateral);
-        backBlockedBy = cars.FirstOrDefault(c => c != this && Overlaps(behind, c.Footprint()) && Vector3.Dot(c.Footprint().centre - me.centre, me.forward) < 0f);
-        if (backBlockedBy) return false;
+        foreach (CarDriver c in cars)
+        {
+            if (c == this) continue;
+            Box them = c.Footprint();
+            if (!Overlaps(behind, them) || Vector3.Dot(them.centre - me.centre, me.forward) >= 0f) continue;
+            backBlockedBy = c;
+            return false;
+        }
         station = back;
         return true;
     }
@@ -499,10 +570,11 @@ public class CarDriver : MonoBehaviour
     static bool Overlaps(Box a, Box b)
     {
         Vector3 d = b.centre - a.centre;
-        foreach (Vector3 axis in new[] { a.forward, a.Side, b.forward, b.Side })
-            if (Mathf.Abs(Vector3.Dot(d, axis)) > a.Radius(axis) + b.Radius(axis)) return false;
-        return true;
+        return !Apart(a, b, d, a.forward) && !Apart(a, b, d, a.Side) && !Apart(a, b, d, b.forward) && !Apart(a, b, d, b.Side);
     }
+
+    static bool Apart(Box a, Box b, Vector3 d, Vector3 axis) =>
+        Mathf.Abs(Vector3.Dot(d, axis)) > a.Radius(axis) + b.Radius(axis);
 
     float TurnObstacleDistance()
     {
@@ -518,8 +590,9 @@ public class CarDriver : MonoBehaviour
     }
 
     float TurnReach => laneOffset * 2.7f;
+    float TurnInset => Mathf.Max(0f, TurnReach + halfLength + PedestrianRadius - roadHalfWidth);
     float TurnLength() => Mathf.PI * (laneOffset + TurnReach) * 0.5f;
-    float TurnStation(float u) => (direction > 0 ? RoadLength : 0f) + direction * Mathf.Sin(u) * TurnReach;
+    float TurnStation(float u) => (direction > 0 ? RoadLength - TurnInset : TurnInset) + direction * Mathf.Sin(u) * TurnReach;
     float TurnLateral(float u) => Preferred * Mathf.Cos(u);
 
     float StopSpeed(float distance) => Mathf.Sqrt(2f * braking * 0.5f * Mathf.Max(0f, distance));

@@ -15,6 +15,6 @@ public class EnemyTrigger : MonoBehaviour
             cat.Wake();
         foreach (CakeBird bird in GetComponentsInChildren<CakeBird>(true))
             bird.Wake();
-        Destroy(GetComponent<BoxCollider>());
+        GetComponent<BoxCollider>().enabled = false;
     }
 }

@@ -7,7 +7,7 @@ using UnityEngine;
 public class DogFleas : MonoBehaviour
 {
     [SerializeField] GameObject fleas;
-    [SerializeField] float hopRange = 2.5f;
+    [SerializeField] float hopRange = 0.5f;
 
     public bool HasFleas => fleas.activeSelf;
 
