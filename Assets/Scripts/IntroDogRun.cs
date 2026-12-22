@@ -2,7 +2,8 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>Intro: the dog runs into frame, runs laps and walks to sit facing the camera while Mrs. Crumb talks. The player names the dog, it wags, then runs off, the screen fades to black and Emma's Drawings loads.</summary>
+/// <summary>Intro: the dog runs into frame, runs laps and walks to sit facing the camera while Mrs. Crumb talks. The player names the dog, it wags, then runs off, the screen fades to black and Emma's Drawings loads. It barks while it runs, in singles and doubles, from the first lap.</summary>
+[RequireComponent(typeof(AudioSource))]
 public class IntroDogRun : MonoBehaviour
 {
     [SerializeField] Vector3 center = new Vector3(0, 0, 1.5f);
@@ -18,17 +19,37 @@ public class IntroDogRun : MonoBehaviour
     [SerializeField] float fadeSeconds = .6f;
     [SerializeField] DialogueBox dialogue;
     [SerializeField] CanvasGroup fadeToBlack;
+    [SerializeField] AudioClip runBark;
+    [SerializeField] Vector2 beat = new(0.16f, 0.24f);
+    [SerializeField] Vector2 rest = new(1.2f, 2.5f);
+    [SerializeField] Vector2 pitch = new(0.92f, 1.12f);
 
     const string Crumb = "Mrs. Crumb";
     const int Wag = 1, Walk = 2, Run = 4, Sit = 7;
 
     Animator animator;
-    bool isSitting;
+    AudioSource voice;
+    bool isSitting, barking;
+    float nextBark;
+    int barksLeft;
 
     void Start()
     {
         animator = GetComponentInChildren<Animator>();
+        voice = GetComponent<AudioSource>();
         StartCoroutine(PlayIntro());
+    }
+
+    void Update()
+    {
+        if (!barking || Time.time < nextBark)
+            return;
+        if (barksLeft == 0)
+            barksLeft = Random.Range(1, 3);
+        voice.pitch = Random.Range(pitch.x, pitch.y);
+        voice.PlayOneShot(runBark);
+        barksLeft--;
+        nextBark = Time.time + (barksLeft > 0 ? Random.Range(beat.x, beat.y) : runBark.length + Random.Range(rest.x, rest.y));
     }
 
     IEnumerator PlayIntro()
@@ -52,6 +73,7 @@ public class IntroDogRun : MonoBehaviour
         yield return StartCoroutine(dialogue.Say(Crumb, "Come along, [NAME]. The cakes won't deliver themselves."));
 
         dialogue.Hide();
+        barking = true;
         Vector3 exit = new Vector3(exitX, sitSpot.y, sitSpot.z);
         yield return StartCoroutine(MoveTo(exit, runSpeed, runTurnSpeed, Run));
 
@@ -67,6 +89,7 @@ public class IntroDogRun : MonoBehaviour
     {
         float lapDegrees = runLaps * 360;
         float turned = 0;
+        barking = true;
         while (turned < lapDegrees)
         {
             float step = lapDegreesPerSecond * Time.deltaTime;
@@ -75,6 +98,7 @@ public class IntroDogRun : MonoBehaviour
             yield return null;
         }
 
+        barking = false;
         yield return StartCoroutine(MoveTo(sitSpot, walkSpeed, walkTurnSpeed, Walk));
         transform.rotation = Quaternion.LookRotation(Vector3.back);
         Play(Sit);
