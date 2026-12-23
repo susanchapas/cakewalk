@@ -113,7 +113,7 @@ def card_svg():
     rw = 300
     d, b = jelly_pill("rb", W / 2 - rw / 2, FY - 22, rw, 42, AIR, rim=5, shadow=5, shadow_dy=4, shadow_op=.18)
     defs += d
-    body += b + text(W / 2, FY + 6, "DELIVERY PAUSED", "Quicksand", 700, 22, extra='letter-spacing=".66"')
+    body += b + text(W / 2, FY + 6, "DELIVERY PAUSED", "Albert Sans", 700, 22, extra='letter-spacing=".66"')
 
     title_cy, sub_y, _, _ = left_layout()
     d, b = pause_icon(LX + 34, title_cy, 1.15)
@@ -121,7 +121,7 @@ def card_svg():
     body += b
     d, b = rim_text(LX + 92, title_cy + 26, "Paused", 72, "ti", anchor="start")
     defs += d
-    body += b + text(LX, sub_y, "The cake can wait. Briefly.", "Quicksand", 600, 26, COCOA, anchor="start")
+    body += b + text(LX, sub_y, "The cake can wait. Briefly.", "Albert Sans", 600, 26, COCOA, anchor="start")
 
     defs += f'<clipPath id="wc"><rect x="{RX}" y="{RY}" width="{RW}" height="{RH}" rx="24"/></clipPath>' + blur("ws", 6)
     body += (f'<rect x="{RX}" y="{RY + 6}" width="{RW}" height="{RH}" rx="24" fill="{CINN}" fill-opacity=".18" filter="url(#ws)"/>'
@@ -132,7 +132,7 @@ def card_svg():
         d, b = washi(uid, cx, RY + 18, ang, col)
         defs += d
         body += b
-    body += (text(RX + RW / 2, RY + 58, "CONTROLS", "Quicksand", 700, 22, extra='letter-spacing=".66"')
+    body += (text(RX + RW / 2, RY + 58, "CONTROLS", "Albert Sans", 700, 22, extra='letter-spacing=".66"')
              + f'<path d="M{RX + 36} {RULE_Y}H{RX + RW - 36}" stroke="{CINN}" stroke-opacity=".4" stroke-width="2.5" stroke-dasharray="10 7" stroke-linecap="round"/>')
 
     heights = [2 * KH + GAP if len(keys) == 4 else KH for keys, _ in CONTROLS]
@@ -141,9 +141,9 @@ def card_svg():
     for i, (keys, label) in enumerate(CONTROLS):
         d, b, cy, h = key_group(f"r{i}", keys, KEY_CX, y)
         defs += d
-        body += b + text(LABEL_X, cy + 7, label, "Quicksand", 700, 30, anchor="start")
+        body += b + text(LABEL_X, cy + 7, label, "Albert Sans", 700, 30, anchor="start")
         y += h + gap
-    return doc("pause-card", W, H, defs, body, fonts=("dyna700", "quick700", "quick600"))
+    return doc("pause-card", W, H, defs, body, fonts=("dyna700", "albert700", "albert600"))
 
 
 BTN_PAD = 27

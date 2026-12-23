@@ -60,6 +60,15 @@ public class StreetCat : MonoBehaviour
         StartCoroutine(Hunt());
     }
 
+    /// <summary>Route flyover: stops wandering, runs to the point and sits there until the dog wakes it.</summary>
+    public void Dash(Vector3 point)
+    {
+        StopAllCoroutines();
+        agent.speed = runSpeed;
+        still = Sit;
+        agent.SetDestination(point);
+    }
+
     IEnumerator Wander()
     {
         Vector3 home = transform.position;

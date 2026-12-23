@@ -62,8 +62,9 @@ public class DialogueBox : MonoBehaviour
         gameObject.SetActive(true);
         continuePaw.SetActive(false);
         answerRow.SetActive(false);
-        speaker.text = who;
-        line.text = text.Replace("[NAME]", PlayerPrefs.GetString("PlayerName", "Pup"));
+        string name = PlayerPrefs.GetString("PlayerName", "Pup");
+        speaker.text = who.Replace("[NAME]", name);
+        line.text = text.Replace("[NAME]", name);
         line.maxVisibleCharacters = 0;
 
         float timer = 0;

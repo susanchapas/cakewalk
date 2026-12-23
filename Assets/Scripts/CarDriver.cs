@@ -83,6 +83,8 @@ public class CarDriver : MonoBehaviour
     static int orphanageDirection;
 
     Rigidbody body;
+    Vector3 startPosition;
+    Quaternion startRotation;
     float halfLength, halfWidth, height;
     float station, lateral, targetLateral, velocity;
     float turn = -1f;
@@ -144,16 +146,39 @@ public class CarDriver : MonoBehaviour
         cost = new float[horizon + 1, options.Length];
         from = new int[horizon + 1, options.Length];
 
-        int index = Nearest(transform.position, -1);
-        Project(transform.position, index, out station, out lateral);
-        direction = Vector3.Dot(heading, tangent[index]) >= 0f ? 1 : -1;
-        targetLateral = Preferred;
+        startPosition = transform.position;
+        startRotation = transform.rotation;
+        Place();
         if (orphanage && orphanageDirection == 0)
         {
             Project(orphanage.position, Nearest(orphanage.position, -1), out float orphanageStation, out _);
             orphanageDirection = orphanageStation > RoadLength * 0.5f ? 1 : -1;
         }
         cars.Add(this);
+    }
+
+    /// <summary>Puts the car back where it stood when the scene loaded, standing still. The route flyover calls it when it ends.</summary>
+    public void Restart()
+    {
+        if (!body) return;
+        transform.SetPositionAndRotation(startPosition, startRotation);
+        body.position = startPosition;
+        body.rotation = startRotation;
+        velocity = stuckTime = backedUntil = 0f;
+        turn = -1f;
+        planned = -1;
+        detour = held = crossing = passBlocked = false;
+        yieldingTo = backBlockedBy = null;
+        Place();
+    }
+
+    void Place()
+    {
+        Vector3 heading = transform.rotation * Quaternion.Euler(0f, -yawOffset, 0f) * Vector3.forward;
+        int index = Nearest(transform.position, -1);
+        Project(transform.position, index, out station, out lateral);
+        direction = Vector3.Dot(heading, tangent[index]) >= 0f ? 1 : -1;
+        targetLateral = Preferred;
     }
 
     void OnDestroy() => cars.Remove(this);

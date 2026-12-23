@@ -9,7 +9,7 @@ os.makedirs(SVG_DIR, exist_ok=True)
 os.makedirs(PNG_DIR, exist_ok=True)
 
 SIZE, H, h, PAD, FILL = 32, 76, 64, 38, "#2E2C2B"
-FONT = ImageFont.truetype(f"{ROOT}/Assets/Fonts/Quicksand-Bold.ttf", SIZE)
+FONT = ImageFont.truetype(f"{ROOT}/Assets/Fonts/AlbertSans-Bold.ttf", SIZE)
 LINES = {"ouch": "Ouch!", "hey": "Hey!", "watch-it": "Watch it!", "oof": "Oof!", "bad-dog": "Bad dog!"}
 
 for name, line in LINES.items():
@@ -17,5 +17,5 @@ for name, line in LINES.items():
     cx = W / 2
     body = (f'<rect width="{W}" height="{h}" rx="{h / 2}" fill="{FILL}" fill-opacity=".55"/>'
             f'<path d="M{cx - 9} {h}L{cx} {H}L{cx + 9} {h}Z" fill="{FILL}" fill-opacity=".55"/>'
-            + text(cx, h / 2 + 11, line, "Quicksand", 700, SIZE, WHITE))
-    render(SVG_DIR, PNG_DIR, f"{name}-bubble", doc(f"{name}-bubble", W, H, "", body, fonts=("quick700",)))
+            + text(cx, h / 2 + 11, line, "Albert Sans", 700, SIZE, WHITE))
+    render(SVG_DIR, PNG_DIR, f"{name}-bubble", doc(f"{name}-bubble", W, H, "", body, fonts=("albert700",)))

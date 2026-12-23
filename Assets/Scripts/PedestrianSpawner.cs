@@ -8,7 +8,7 @@ using UnityEngine.AI;
 /// Each person gets the next colour palette from a shuffled list, so copies look like different people.
 /// Police keep the prefab's own palette, so every officer wears the same blue uniform.
 /// Every second person crosses the street; the others walk the sidewalk. Little kids never cross alone.
-/// The dog and the wagon get a NavMesh Obstacle so people step around them. Every knockable prop (cones, trash bags) carves
+/// The dog and the wagon get a NavMesh Obstacle, even while the route flyover hides them, so people step around them. Every knockable prop (cones, trash bags) carves
 /// a hole in the NavMesh when it stands still, so people walk around it wherever the dog knocks it.
 /// </summary>
 public class PedestrianSpawner : MonoBehaviour
@@ -25,6 +25,20 @@ public class PedestrianSpawner : MonoBehaviour
         yield return new WaitUntil(() => CarDriver.RoadReady);
         AvoidDog();
         AvoidProps();
+        SpawnCrowd();
+    }
+
+    /// <summary>Removes everyone and spawns the crowd again at the start of their routes. The route flyover calls it when it ends.</summary>
+    public void Respawn()
+    {
+        if (!CarDriver.RoadReady) return;
+        foreach (Transform person in transform)
+            Destroy(person.gameObject);
+        SpawnCrowd();
+    }
+
+    void SpawnCrowd()
+    {
         GameObject[] crowd = Enumerable.Repeat(people, copies).SelectMany(p => p).ToArray();
         Material[] colours = palettes.OrderBy(_ => Random.value).ToArray();
         float spacing = (CarDriver.RoadLength - endMargin * 2f) / crowd.Length;
@@ -79,7 +93,7 @@ public class PedestrianSpawner : MonoBehaviour
 
     static void AvoidProps()
     {
-        foreach (Rigidbody body in FindObjectsByType<Rigidbody>())
+        foreach (Rigidbody body in FindObjectsByType<Rigidbody>(FindObjectsInactive.Include))
         {
             if (body.isKinematic || body.GetComponent<NavMeshObstacle>() || body.GetComponentInParent<CarDriver>())
                 continue;
@@ -100,7 +114,7 @@ public class PedestrianSpawner : MonoBehaviour
 
     static void AvoidDog()
     {
-        DogController dog = FindAnyObjectByType<DogController>();
+        DogController dog = FindAnyObjectByType<DogController>(FindObjectsInactive.Include);
         if (!dog) return;
         CharacterController body = dog.GetComponent<CharacterController>();
         NavMeshObstacle obstacle = dog.gameObject.AddComponent<NavMeshObstacle>();

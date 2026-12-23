@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 082b2dd63938340c4967037d88752eab
+guid: 5148a882cbcff4e8d8dfc2b048e97f8d
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Quicksand
+  - Albert Sans
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

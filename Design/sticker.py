@@ -17,8 +17,8 @@ def _font(family, weight, file):
 FONTS = {
     "dyna700": _font("DynaPuff", 700, "DynaPuff-Bold.ttf"),
     "dyna600": _font("DynaPuff", 600, "DynaPuff-SemiBold.ttf"),
-    "quick700": _font("Quicksand", 700, "Quicksand-Bold.ttf"),
-    "quick600": _font("Quicksand", 600, "Quicksand-SemiBold.ttf"),
+    "albert700": _font("Albert Sans", 700, "AlbertSans-Bold.ttf"),
+    "albert600": _font("Albert Sans", 600, "AlbertSans-SemiBold.ttf"),
 }
 
 
@@ -87,3 +87,29 @@ def render(svg_dir, png_dir, name, svg):
     subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--default-background-color=00000000",
                     "--force-device-scale-factor=2", f"--window-size={w},{h}", f"--screenshot={png_dir}/{name}.png", f"file://{path}"],
                    check=True, capture_output=True)
+
+
+def sticker(uid, shapes, fill_svg, rim=13, line=4, shadow_blur=4, shadow_dy=4):
+    """Die-cut sticker: blurred cinnamon shadow, white rim, cinnamon outline, then the art."""
+    defs = blur(f"s{uid}", shadow_blur)
+    body = (f'<g filter="url(#s{uid})" opacity=".2" transform="translate(0 {shadow_dy})" fill="{CINN}" stroke="{CINN}" stroke-width="{rim}" stroke-linejoin="round">{shapes}</g>'
+            f'<g fill="{WHITE}" stroke="{WHITE}" stroke-width="{rim}" stroke-linejoin="round">{shapes}</g>'
+            f'<g fill="{CINN}" stroke="{CINN}" stroke-width="{line}" stroke-linejoin="round">{shapes}</g>{fill_svg}')
+    return defs, body
+
+
+def treat_icon(uid, tx, ty, s):
+    """Dog treat bone with a face, peachy jam, 64-unit box."""
+    shapes = ('<rect x="15" y="26" width="34" height="12" rx="3"/><circle cx="15" cy="23" r="8"/><circle cx="15" cy="41" r="8"/>'
+              '<circle cx="49" cy="23" r="8"/><circle cx="49" cy="41" r="8"/>')
+    tilt = "rotate(-24 32 32)"
+    art = (f'<clipPath id="bn{uid}">{shapes}</clipPath>'
+           f'<g transform="{tilt}"><g fill="#FFB07C">{shapes}</g>'
+           f'<g clip-path="url(#bn{uid})"><rect x="0" y="35" width="64" height="20" fill="{TOMATO}" fill-opacity=".45"/></g>'
+           f'<ellipse cx="13" cy="20" rx="3.6" ry="2" fill="#FFF" fill-opacity=".85" transform="rotate(-35 13 20)"/>'
+           f'<circle cx="47" cy="20.5" r="1.4" fill="#FFF" fill-opacity=".8"/>'
+           f'<circle cx="27.5" cy="30.5" r="1.7" fill="{MOCHA}"/><circle cx="36.5" cy="30.5" r="1.7" fill="{MOCHA}"/>'
+           f'<path d="M30 33.5Q32 35.5 34 33.5" fill="none" stroke="{MOCHA}" stroke-width="1.3" stroke-linecap="round"/>'
+           f'<ellipse cx="24.5" cy="34" rx="2" ry="1.1" fill="{PEONY}"/><ellipse cx="39.5" cy="34" rx="2" ry="1.1" fill="{PEONY}"/></g>')
+    d, b = sticker(f"tr{uid}", f'<g transform="{tilt}">{shapes}</g>', art, rim=11, line=5, shadow_blur=2, shadow_dy=3)
+    return d, f'<g transform="translate({tx} {ty}) scale({s})">{b}</g>'

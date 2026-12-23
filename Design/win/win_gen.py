@@ -20,8 +20,8 @@ def font(family, weight, file):
 FONTS = {
     "dyna700": font("DynaPuff", 700, "DynaPuff-Bold.ttf"),
     "dyna600": font("DynaPuff", 600, "DynaPuff-SemiBold.ttf"),
-    "quick700": font("Quicksand", 700, "Quicksand-Bold.ttf"),
-    "quick600": font("Quicksand", 600, "Quicksand-SemiBold.ttf"),
+    "albert700": font("Albert Sans", 700, "AlbertSans-Bold.ttf"),
+    "albert600": font("Albert Sans", 600, "AlbertSans-SemiBold.ttf"),
 }
 
 
@@ -271,13 +271,13 @@ def card_svg():
     rw = 330
     d, b = jelly_pill("rb", W / 2 - rw / 2, fy - 22, rw, 40, PEONY, rim=5, shadow=5, shadow_dy=4, shadow_op=.18)
     defs += d
-    body += b + text(W / 2, fy + 5, "BUTTERHILL · LEVEL 1", "Quicksand", 700, 22, extra='letter-spacing=".66"')
+    body += b + text(W / 2, fy + 5, "BUTTERHILL · LEVEL 1", "Albert Sans", 700, 22, extra='letter-spacing=".66"')
 
     d, b = rim_text(W / 2, fy + 126, "Delivered!", 96, "ti")
     defs += d
     body += b
     sub_y = fy + 176
-    body += text(W / 2, sub_y, "Emma got her magic cake!", "Quicksand", 600, 26, COCOA)
+    body += text(W / 2, sub_y, "Emma got her magic cake!", "Albert Sans", 600, 26, COCOA)
     for hx in (W / 2 - 190, W / 2 + 190):
         body += f'<path d="{heart_path(hx, sub_y - 9, .55)}" fill="{PEONY}" stroke="{CINN}" stroke-width="2" stroke-linejoin="round"/>'
 
@@ -287,7 +287,7 @@ def card_svg():
         body += b
         d, b = icon(PILL_X + 10, y + 2, .9)
         defs += d
-        body += b + text(PILL_X + 76, y + 41, label, "Quicksand", 600, 25, anchor="start")
+        body += b + text(PILL_X + 76, y + 41, label, "Albert Sans", 600, 25, anchor="start")
 
     tx, ty, tw, th = TRACK
     dots = "".join(f'<circle cx="{x}" cy="{y}" r="2"/>' for x in range(tx + 7, tx + tw, 14) for y in (ty + 5, ty + 19, ty + 33))
@@ -295,7 +295,7 @@ def card_svg():
     body += (f'<rect x="{tx - 3}" y="{ty - 3}" width="{tw + 6}" height="{th + 6}" rx="{th / 2 + 3}" fill="{CINN}"/>'
              f'<rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="{th / 2}" fill="{CHOC}"/>'
              f'<g clip-path="url(#tk)" fill="#FFF" fill-opacity=".14">{dots}</g>')
-    return doc("win-card", W, H, defs, body, fonts=("dyna700", "quick700", "quick600"))
+    return doc("win-card", W, H, defs, body, fonts=("dyna700", "albert700", "albert600"))
 
 
 def layer_svg():
