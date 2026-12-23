@@ -2,7 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// The cake in the wagon, in frosted layers. A puddle or pothole knocks off one layer; a car that touches the dog
-/// or the wagon knocks off carHitLayers and shoves the dog back; a pedestrian the dog bumps into knocks off pedestrianHitLayers.
+/// or the wagon knocks off carHitLayers and shoves the dog back; a pedestrian the dog bumps into knocks off pedestrianHitLayers
+/// and says "Ouch!".
 /// Each hit updates the HUD meter. At 0 layers the game over screen opens.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
@@ -14,6 +15,7 @@ public class Cake : MonoBehaviour
     [SerializeField] int carHitLayers = 2;
     [SerializeField] int pedestrianHitLayers = 1;
     [SerializeField] float hitCooldown = 1f;
+    [SerializeField] Sprite ouchBubble;
 
     public int LayersLeft { get; private set; }
 
@@ -37,16 +39,19 @@ public class Cake : MonoBehaviour
         Vector3 centre = transform.TransformPoint(body.center);
         Vector3 up = transform.up * Mathf.Max(0f, body.height * 0.5f - body.radius) * scale;
         int count = Physics.OverlapCapsuleNonAlloc(centre - up, centre + up, (body.radius + body.skinWidth) * scale + 0.05f, touching, ~0, QueryTriggerInteraction.Ignore);
-        Collider car = null;
-        bool person = false;
+        Collider car = null, person = null;
         for (int i = 0; i < count; i++)
         {
             if (touching[i].GetComponentInParent<CarDriver>()) car = touching[i];
-            if (touching[i].CompareTag("NPC")) person = true;
+            if (touching[i].CompareTag("NPC")) person = touching[i];
         }
         if (car) dog.Knockback(car.bounds.center);
         if (car && !touchingCar) HitByCar();
-        else if (person && !touchingPerson) Hit(pedestrianHitLayers);
+        else if (person && !touchingPerson)
+        {
+            Hit(pedestrianHitLayers);
+            if (ouchBubble) OuchBubble.Show(ouchBubble, person);
+        }
         touchingCar = car;
         touchingPerson = person;
     }

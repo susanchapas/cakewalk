@@ -120312,6 +120312,7 @@ MonoBehaviour:
   gameOver: {fileID: 4558587786138633003}
   layers: 5
   hitCooldown: 1
+  ouchBubble: {fileID: 21300000, guid: faca8edc8440a482a84b4ad7766a91a2, type: 3}
 --- !u!223 &4095004401189138496
 Canvas:
   m_ObjectHideFlags: 0
