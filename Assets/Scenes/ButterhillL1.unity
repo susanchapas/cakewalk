@@ -120312,7 +120312,12 @@ MonoBehaviour:
   gameOver: {fileID: 4558587786138633003}
   layers: 5
   hitCooldown: 1
-  ouchBubble: {fileID: 21300000, guid: faca8edc8440a482a84b4ad7766a91a2, type: 3}
+  bumpBubbles:
+  - {fileID: 21300000, guid: faca8edc8440a482a84b4ad7766a91a2, type: 3}
+  - {fileID: 21300000, guid: 8252912f1c704fad8fcc2b63bd61aaea, type: 3}
+  - {fileID: 21300000, guid: 7921a8fe3f414c97b4b03d3e093596d2, type: 3}
+  - {fileID: 21300000, guid: bb71cc41775c485e9a4b8773b2309f46, type: 3}
+  - {fileID: 21300000, guid: 72c6edeb08a746a8bb14f43c061b1d52, type: 3}
 --- !u!223 &4095004401189138496
 Canvas:
   m_ObjectHideFlags: 0

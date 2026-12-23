@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>
 /// The cake in the wagon, in frosted layers. A puddle or pothole knocks off one layer; a car that touches the dog
 /// or the wagon knocks off carHitLayers and shoves the dog back; a pedestrian the dog bumps into knocks off pedestrianHitLayers
-/// and says "Ouch!".
+/// and says the next line in bumpBubbles, in order.
 /// Each hit updates the HUD meter. At 0 layers the game over screen opens.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
@@ -15,7 +15,7 @@ public class Cake : MonoBehaviour
     [SerializeField] int carHitLayers = 2;
     [SerializeField] int pedestrianHitLayers = 1;
     [SerializeField] float hitCooldown = 1f;
-    [SerializeField] Sprite ouchBubble;
+    [SerializeField] Sprite[] bumpBubbles;
 
     public int LayersLeft { get; private set; }
 
@@ -24,6 +24,7 @@ public class Cake : MonoBehaviour
     DogController dog;
     float lastHit = -Mathf.Infinity;
     bool touchingCar, touchingPerson;
+    int nextBubble;
 
     void Start()
     {
@@ -50,7 +51,7 @@ public class Cake : MonoBehaviour
         else if (person && !touchingPerson)
         {
             Hit(pedestrianHitLayers);
-            if (ouchBubble) OuchBubble.Show(ouchBubble, person);
+            if (bumpBubbles.Length > 0) OuchBubble.Show(bumpBubbles[nextBubble++ % bumpBubbles.Length], person);
         }
         touchingCar = car;
         touchingPerson = person;
