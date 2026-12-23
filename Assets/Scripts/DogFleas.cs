@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// The dog gets fleas when it touches something tagged "Fleas", or passes within hopRange of it: the fleas jump across.
-/// Hydrant water tagged "Water" washes them off. A dog with fleas cannot sprint or jump.
+/// Hydrant water tagged "Water" washes them off. A dog with fleas slows to a walk and cannot jump.
 /// </summary>
 public class DogFleas : MonoBehaviour
 {

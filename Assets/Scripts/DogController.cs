@@ -7,9 +7,9 @@ public class DogController : MonoBehaviour
 {
     public int treats;
 
-    [SerializeField] float walkSpeed = 4f;
-    [SerializeField] float runSpeed = 8f;
-    [SerializeField] float turnSmoothing = 6f;
+    [SerializeField] float runSpeed = 7.5f;
+    [SerializeField] float fleaSpeed = 4f;
+    [SerializeField] float turnSmoothing = 4f;
     [SerializeField] float jumpSpeed = 7f;
     [SerializeField] float gravity = -20f;
     [SerializeField] float pushForce = 40f;
@@ -23,7 +23,6 @@ public class DogController : MonoBehaviour
     Animator animator;
     InputAction move;
     InputAction jump;
-    InputAction sprint;
     Transform cam;
     float verticalSpeed;
     Vector3 knockback;
@@ -35,7 +34,6 @@ public class DogController : MonoBehaviour
         animator = GetComponentInChildren<Animator>();
         move = InputSystem.actions.FindAction("Player/Move");
         jump = InputSystem.actions.FindAction("Player/Jump");
-        sprint = InputSystem.actions.FindAction("Player/Sprint");
         cam = Camera.main.transform;
     }
 
@@ -50,7 +48,6 @@ public class DogController : MonoBehaviour
         Vector3 direction = camForward * input.y + cam.right * input.x;
 
         bool moving = direction.magnitude > 0.1f;
-        bool running = sprint.IsPressed() && !dogFleas.HasFleas;
 
         if (moving)
         {
@@ -64,19 +61,15 @@ public class DogController : MonoBehaviour
             verticalSpeed = jumpSpeed;
         verticalSpeed += gravity * Time.deltaTime;
 
-        float speed = walkSpeed;
-        if (running)
-            speed = runSpeed;
+        float speed = dogFleas.HasFleas ? fleaSpeed : runSpeed;
 
         Vector3 velocity = transform.forward * (Mathf.Min(direction.magnitude, 1) * speed) + Vector3.up * verticalSpeed + knockback;
         body.Move(velocity * Time.deltaTime);
         knockback = Vector3.Lerp(knockback, Vector3.zero, 1 - Mathf.Exp(-knockbackRecovery * Time.deltaTime));
 
         int animation = Idle;
-        if (moving && running)
-            animation = Run;
-        else if (moving)
-            animation = Walk;
+        if (moving)
+            animation = dogFleas.HasFleas ? Walk : Run;
         animator.SetInteger("AnimationID", animation);
     }
 

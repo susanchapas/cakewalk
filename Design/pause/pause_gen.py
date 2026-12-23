@@ -11,8 +11,7 @@ os.makedirs(PNG_DIR, exist_ok=True)
 CONTROLS = [
     (["W", "A", "S", "D"], "Move"),
     (["Space"], "Hop"),
-    (["Shift"], "Sprint"),
-    (["B"], "Bark"),
+    (["Shift"], "Bark"),
     (["Esc"], "Pause"),
 ]
 
@@ -27,7 +26,7 @@ LX, LW = FX + P, 420
 RW = 604
 RX, RY, RH = FX + FW - P - RW, FY + P, FH - 2 * P
 KEY_CX, LABEL_X = RX + 150, RX + 292
-ROW_TOP, ROW_GAP = RY + 108, 26
+RULE_Y = RY + 82
 BTN_H, BTN_GAP = 80, 40
 TITLE_H, SUB_GAP, BTN_TOP_GAP = 80, 44, 66
 
@@ -134,14 +133,16 @@ def card_svg():
         defs += d
         body += b
     body += (text(RX + RW / 2, RY + 58, "CONTROLS", "Quicksand", 700, 22, extra='letter-spacing=".66"')
-             + f'<path d="M{RX + 36} {RY + 82}H{RX + RW - 36}" stroke="{CINN}" stroke-opacity=".4" stroke-width="2.5" stroke-dasharray="10 7" stroke-linecap="round"/>')
+             + f'<path d="M{RX + 36} {RULE_Y}H{RX + RW - 36}" stroke="{CINN}" stroke-opacity=".4" stroke-width="2.5" stroke-dasharray="10 7" stroke-linecap="round"/>')
 
-    y = ROW_TOP
+    heights = [2 * KH + GAP if len(keys) == 4 else KH for keys, _ in CONTROLS]
+    gap = (RY + RH - RULE_Y - sum(heights)) / (len(CONTROLS) + 1)
+    y = RULE_Y + gap
     for i, (keys, label) in enumerate(CONTROLS):
         d, b, cy, h = key_group(f"r{i}", keys, KEY_CX, y)
         defs += d
         body += b + text(LABEL_X, cy + 7, label, "Quicksand", 700, 30, anchor="start")
-        y += h + ROW_GAP
+        y += h + gap
     return doc("pause-card", W, H, defs, body, fonts=("dyna700", "quick700", "quick600"))
 
 
