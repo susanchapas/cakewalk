@@ -23,6 +23,7 @@ public class EmmasLetter : MonoBehaviour
         public float seconds = 8;
         [Tooltip("Optional: the dog walks these points on this shot and the camera follows it.")] public Transform[] dogWalk;
         [Tooltip("The dog turns to the camera and sits at the end of its walk.")] public bool dogSits;
+        [Tooltip("The dog paces its walk back and forth until the next dog shot.")] public bool dogPaces;
         [Tooltip("Optional: the dog cuts to this spot and sits.")] public Transform dogSpot;
         [Tooltip("The dog stands up when the camera settles.")] public bool dogStands;
     }
@@ -90,7 +91,7 @@ public class EmmasLetter : MonoBehaviour
                 if (pan.dogSpot)
                     dog.SitAt(pan.dogSpot);
                 if (walks)
-                    dog.WalkPath(pan.dogWalk, pan.dogSits);
+                    dog.WalkPath(pan.dogWalk, pan.dogSits, pan.dogPaces);
                 shot = StartCoroutine(PanCamera(pan, walks ? dog.transform : null));
             }
             if (i == 0)
