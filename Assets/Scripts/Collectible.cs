@@ -7,6 +7,10 @@ public class Collectible : MonoBehaviour
     [SerializeField] float spinSpeed = 90f;
     [SerializeField] float bobHeight = .15f;
     [SerializeField] float bobSpeed = 2f;
+    [SerializeField] AudioClip pickupSound;
+    [SerializeField, Range(0f, 1f)] float pickupVolume = 0.7f;
+
+    static AudioSource sfx;
 
     Vector3 startPosition;
     float timeOffset;
@@ -32,6 +36,21 @@ public class Collectible : MonoBehaviour
             return;
 
         dog.treats++;
+        if (pickupSound != null)
+        {
+            if (sfx == null)
+            {
+                sfx = dog.GetComponent<AudioSource>();
+                if (sfx == null)
+                    sfx = dog.gameObject.AddComponent<AudioSource>();
+                sfx.playOnAwake = false;
+                sfx.spatialBlend = 0f;
+                sfx.bypassEffects = true;
+                sfx.bypassListenerEffects = true;
+                sfx.bypassReverbZones = true;
+            }
+            sfx.PlayOneShot(pickupSound, pickupVolume);
+        }
         Debug.Log("Treats collected: " + dog.treats);
         Destroy(gameObject);
     }

@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 /// Press Bark (B, or B on a gamepad) to bark. The burst always sits at the same depth from the camera (fixed Z), on the
 /// line from the camera through the dog's mouth, so the dog never hides it and it is always the same size on screen.
 /// It is moved toward the side the dog faces on screen so its tail starts at the mouth. Every enemy within range of the
-/// dog runs off. Each bark plays a random clip from Sounds, never the same one twice in a row.
+/// dog runs off. Each bark plays Sound once or twice, a beat apart, at random.
 /// </summary>
 [RequireComponent(typeof(AudioSource))]
 public class BarkSpawner : MonoBehaviour
@@ -21,12 +21,12 @@ public class BarkSpawner : MonoBehaviour
     [SerializeField] float depth = 2f;
     [SerializeField, Range(0f, 0.5f)] float tail = 0.45f;
     [SerializeField] float range = 8f;
-    [SerializeField] AudioClip[] sounds;
+    [SerializeField] AudioClip sound;
+    [SerializeField] Vector2 beat = new(0.16f, 0.24f);
 
     Camera cam;
     AudioSource voice;
     InputAction bark;
-    int lastSound = -1;
 
     void Awake()
     {
@@ -56,18 +56,14 @@ public class BarkSpawner : MonoBehaviour
         burst.transform.localScale = Vector3.one * (height / sprite.bounds.size.y);
         Destroy(burst, lifetime);
 
-        if (sounds.Length > 0)
-        {
-            int sound = UnityEngine.Random.Range(0, sounds.Length);
-            if (sound == lastSound && sounds.Length > 1)
-                sound = (sound + UnityEngine.Random.Range(1, sounds.Length)) % sounds.Length;
-            voice.clip = sounds[sound];
-            voice.Play();
-            lastSound = sound;
-        }
+        Yip();
+        if (UnityEngine.Random.value < 0.5f)
+            Invoke(nameof(Yip), UnityEngine.Random.Range(beat.x, beat.y));
 
         Barked?.Invoke(this);
     }
+
+    void Yip() => voice.PlayOneShot(sound);
 
     public Vector3 Dog => dog.position;
 
