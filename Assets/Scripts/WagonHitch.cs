@@ -95,7 +95,7 @@ public class WagonHitch : MonoBehaviour
         if (car)
         {
             if (!touchingCar)
-                cake.HitByCar();
+                cake.HitByCar(car);
             dogController.Knockback(car.bounds.center);
         }
         touchingCar = car;

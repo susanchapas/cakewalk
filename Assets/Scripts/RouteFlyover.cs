@@ -23,12 +23,14 @@ public class RouteFlyover : MonoBehaviour
         public Vector3 to, lookTo;
         public float fov = 45;
         public float seconds = 4;
+        public bool dropFirst;
         public GameObject[] activate = { };
         public StreetCat dash;
         public Transform dashTo;
 
-        public Pan(bool cut, Vector3 from, Vector3 lookFrom, Vector3 to, Vector3 lookTo, float fov, float seconds)
+        public Pan(bool cut, Vector3 from, Vector3 lookFrom, Vector3 to, Vector3 lookTo, float fov, float seconds, bool dropFirst = false)
         {
+            this.dropFirst = dropFirst;
             this.cut = cut;
             this.from = from;
             this.lookFrom = lookFrom;
@@ -79,7 +81,7 @@ public class RouteFlyover : MonoBehaviour
         new("Orphanage Road", "I know this is your first delivery, [NAME], but you can do this.",
             new Pan(true, new(120, 15, 165), new(95, 0, 165), new(40, 10, 166), new(22, 1, 164.5f), 45, 6)),
         new("Emma", "We can't let Emma down.",
-            new Pan(false, default, default, new(20.06f, 1.23f, 164.2f), new(18.86f, 1.21f, 164.2f), 30, 5))
+            new Pan(false, default, default, new(20.06f, 1.23f, 164.2f), new(18.86f, 1.21f, 164.2f), 30, 5, true))
     };
 
     Camera cam;
@@ -144,10 +146,11 @@ public class RouteFlyover : MonoBehaviour
         Quaternion fromRotation = transform.rotation;
         Quaternion toRotation = Quaternion.LookRotation(pan.lookTo - pan.to);
         float fromFov = cam.fieldOfView;
+        Vector3 bend = pan.dropFirst ? new(fromPosition.x, pan.to.y, fromPosition.z) : Vector3.Lerp(fromPosition, pan.to, .5f);
         for (float t = 0; t < 1; t += Time.deltaTime / pan.seconds)
         {
             float eased = Mathf.SmoothStep(0, 1, t);
-            transform.SetPositionAndRotation(Vector3.Lerp(fromPosition, pan.to, eased), Quaternion.Slerp(fromRotation, toRotation, eased));
+            transform.SetPositionAndRotation(Vector3.Lerp(Vector3.Lerp(fromPosition, bend, eased), Vector3.Lerp(bend, pan.to, eased), eased), Quaternion.Slerp(fromRotation, toRotation, eased));
             cam.fieldOfView = Mathf.Lerp(fromFov, pan.fov, eased);
             yield return null;
         }

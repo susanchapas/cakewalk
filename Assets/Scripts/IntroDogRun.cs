@@ -20,6 +20,8 @@ public class IntroDogRun : MonoBehaviour
     [SerializeField] DialogueBox dialogue;
     [SerializeField] CanvasGroup fadeToBlack;
     [SerializeField] AudioClip runBark;
+    [SerializeField] AudioSource ambiance;
+    [SerializeField] float ambianceFadeSeconds = 3f;
     [SerializeField] Vector2 beat = new(0.16f, 0.24f);
     [SerializeField] Vector2 rest = new(1.2f, 2.5f);
     [SerializeField] Vector2 pitch = new(0.92f, 1.12f);
@@ -74,6 +76,7 @@ public class IntroDogRun : MonoBehaviour
 
         dialogue.Hide();
         barking = true;
+        Coroutine quiet = StartCoroutine(FadeAmbiance());
         Vector3 exit = new Vector3(exitX, sitSpot.y, sitSpot.z);
         yield return StartCoroutine(MoveTo(exit, runSpeed, runTurnSpeed, Run));
 
@@ -82,7 +85,19 @@ public class IntroDogRun : MonoBehaviour
             fadeToBlack.alpha += Time.deltaTime / fadeSeconds;
             yield return null;
         }
+        yield return quiet;
         SceneManager.LoadScene("Emma's Drawings");
+    }
+
+    IEnumerator FadeAmbiance()
+    {
+        float start = ambiance.volume;
+        for (float t = 0; t < 1; t += Time.deltaTime / ambianceFadeSeconds)
+        {
+            ambiance.volume = start * (1 - Mathf.SmoothStep(0, 1, t));
+            yield return null;
+        }
+        ambiance.volume = 0;
     }
 
     IEnumerator LapsAndSit()

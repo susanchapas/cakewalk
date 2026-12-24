@@ -2,9 +2,9 @@ using UnityEngine;
 
 /// <summary>
 /// The cake in the wagon, in frosted layers. A puddle or pothole knocks off one layer; a car that touches the dog
-/// or the wagon knocks off carHitLayers and shoves the dog back; a pedestrian the dog bumps into knocks off pedestrianHitLayers
+/// or the wagon honks, knocks off carHitLayers and shoves the dog back; a pedestrian the dog bumps into knocks off pedestrianHitLayers
 /// and says the next line in bumpBubbles, in order. A street cat says catBubble instead.
-/// Each hit updates the HUD meter. At 0 layers the game over screen opens.
+/// Each hit updates the HUD meter. At 0 layers the game over screen opens. During the dog's zoomies nothing hits.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
 public class Cake : MonoBehaviour
@@ -48,7 +48,7 @@ public class Cake : MonoBehaviour
             if (touching[i].CompareTag("NPC")) person = touching[i];
         }
         if (car) dog.Knockback(car.bounds.center);
-        if (car && !touchingCar) HitByCar();
+        if (car && !touchingCar) HitByCar(car);
         else if (person && !touchingPerson)
         {
             Hit(pedestrianHitLayers);
@@ -59,11 +59,15 @@ public class Cake : MonoBehaviour
         touchingPerson = person;
     }
 
-    public bool HitByCar() => Hit(carHitLayers);
+    public bool HitByCar(Collider car)
+    {
+        car.GetComponentInParent<CarDriver>().Honk();
+        return Hit(carHitLayers);
+    }
 
     public bool Hit(int lost = 1)
     {
-        if (LayersLeft == 0 || Time.time < lastHit + hitCooldown)
+        if (LayersLeft == 0 || dog.Zoomies || Time.time < lastHit + hitCooldown)
             return false;
 
         lastHit = Time.time;

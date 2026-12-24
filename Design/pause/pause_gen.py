@@ -214,27 +214,27 @@ def emit(name, svg):
     render(SVG_DIR, PNG_DIR, name, svg)
 
 
-emit("pause-card", card_svg())
-for lab, fill in [("Resume", PEONY), ("Restart", SUN)]:
-    for st in ("rest", "selected", "pressed"):
-        n = f"{lab.lower()}-button-{st}"
-        emit(n, button_svg(n, lab, fill, st))
-for st in ("rest", "selected", "pressed"):
-    emit(f"pause-button-{st}", pause_button_svg(f"pause-button-{st}", st))
-for lab in sorted({k for keys, _ in CONTROLS for k in keys}):
-    emit(f"key-{lab.lower()}", key_svg(lab))
-render(SVG_DIR, f"{ROOT}/Design/pause", "pause-menu-preview", preview_svg())
-
-_, _, b1, b2 = left_layout()
-
-
 def ui(x, y):
     return round(x - W / 2, 1), round(H / 2 - y, 1)
 
 
-print(json.dumps({
-    "card_size": [W, H],
-    "resume_button": {"pos": ui(LX + LW / 2, b1 + BTN_H / 2 + 4), "size": [BTN_W, BTN_CANVAS_H]},
-    "restart_button": {"pos": ui(LX + LW / 2, b2 + BTN_H / 2 + 4), "size": [BTN_W, BTN_CANVAS_H]},
-    "pause_button": {"anchor_top_right_pos": [-PB_EDGE[0], -PB_EDGE[1]], "size": [PB_CANVAS, PB_CANVAS]},
-}, indent=1))
+if __name__ == "__main__":
+    emit("pause-card", card_svg())
+    for lab, fill in [("Resume", PEONY), ("Restart", SUN)]:
+        for st in ("rest", "selected", "pressed"):
+            n = f"{lab.lower()}-button-{st}"
+            emit(n, button_svg(n, lab, fill, st))
+    for st in ("rest", "selected", "pressed"):
+        emit(f"pause-button-{st}", pause_button_svg(f"pause-button-{st}", st))
+    for lab in sorted({k for keys, _ in CONTROLS for k in keys}):
+        emit(f"key-{lab.lower()}", key_svg(lab))
+    render(SVG_DIR, f"{ROOT}/Design/pause", "pause-menu-preview", preview_svg())
+
+    _, _, b1, b2 = left_layout()
+
+    print(json.dumps({
+        "card_size": [W, H],
+        "resume_button": {"pos": ui(LX + LW / 2, b1 + BTN_H / 2 + 4), "size": [BTN_W, BTN_CANVAS_H]},
+        "restart_button": {"pos": ui(LX + LW / 2, b2 + BTN_H / 2 + 4), "size": [BTN_W, BTN_CANVAS_H]},
+        "pause_button": {"anchor_top_right_pos": [-PB_EDGE[0], -PB_EDGE[1]], "size": [PB_CANVAS, PB_CANVAS]},
+    }, indent=1))

@@ -18,6 +18,7 @@ using UnityEngine.AI;
 /// Last resort: a car stuck for jamTime seconds, not waiting for the right of way, may drive on the sidewalk
 /// around obstacles and stopped cars, unless an NPC is near.
 /// Cars stop for any Pedestrian in their path. A stopped car carves the NavMesh, so people walk around it.
+/// A car that hits the dog or the wagon honks its horn at hornPitch; a lower pitch makes a big car sound deeper.
 /// </summary>
 [RequireComponent(typeof(Rigidbody))]
 public class CarDriver : MonoBehaviour
@@ -43,6 +44,9 @@ public class CarDriver : MonoBehaviour
     [SerializeField] float waitBack = 4f;
     [SerializeField] float acceleration = 3f;
     [SerializeField] float braking = 8f;
+    [SerializeField] AudioClip horn;
+    [SerializeField, Range(0.5f, 1.5f)] float hornPitch = 1f;
+    [SerializeField, Range(0f, 1f)] float hornVolume = 1f;
 
     class Mover
     {
@@ -83,6 +87,7 @@ public class CarDriver : MonoBehaviour
     static int orphanageDirection;
 
     Rigidbody body;
+    AudioSource hornSource;
     Vector3 startPosition;
     Quaternion startRotation;
     float halfLength, halfWidth, height;
@@ -118,6 +123,14 @@ public class CarDriver : MonoBehaviour
     void Start()
     {
         body = GetComponent<Rigidbody>();
+        hornSource = gameObject.AddComponent<AudioSource>();
+        hornSource.playOnAwake = false;
+        hornSource.clip = horn;
+        hornSource.pitch = hornPitch;
+        hornSource.volume = hornVolume;
+        hornSource.spatialBlend = 0.5f;
+        hornSource.minDistance = 10f;
+        hornSource.maxDistance = 35f;
         body.isKinematic = true;
         body.interpolation = RigidbodyInterpolation.Interpolate;
         height = transform.position.y;
@@ -472,6 +485,11 @@ public class CarDriver : MonoBehaviour
         l1 <= lo || l0 >= hi ? hi - lo : Mathf.Max(l0 - lo, hi - l1, 0f);
 
     bool Inside(float lo, float hi) => Overlap(station - halfLength, station + halfLength, lo, hi);
+
+    public void Honk()
+    {
+        if (horn && !hornSource.isPlaying) hornSource.Play();
+    }
 
     public static bool CarComing(Vector3 point, float radius)
     {

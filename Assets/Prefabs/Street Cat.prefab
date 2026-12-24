@@ -173,3 +173,5 @@ MonoBehaviour:
   chaseRange: 25
   chaseTime: 8
   swipeRange: 1.2
+  hissSound: {fileID: 8300000, guid: 5a48aec2353d4cd9bbea6fe78351575f, type: 3}
+  hissVolume: 0.85

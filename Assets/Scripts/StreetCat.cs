@@ -4,9 +4,10 @@ using UnityEngine.AI;
 
 /// <summary>
 /// A street cat. It wanders near home and naps like an NPC. Its home is ahead of its EnemyTrigger, so when the trigger
-/// wakes it, the player sees it coming: it charges straight at the dog (faster than the dog runs), cuts in front of it,
-/// then chases the wagon, leaps (Jump) and swipes at the cake. Each swipe that lands knocks off a layer. It gives up after
-/// chaseTime or when the dog is chaseRange away. A bark that covers it makes it flinch and run off for good.
+/// wakes it, the player sees it coming: it hisses and charges straight at the dog (faster than the dog runs), cuts in
+/// front of it, then chases the wagon, leaps (Jump) and swipes at the cake. Each swipe that lands knocks off a layer.
+/// It gives up after chaseTime or when the dog is chaseRange away. A bark that covers it makes it flinch and run off
+/// for good.
 /// </summary>
 [RequireComponent(typeof(NavMeshAgent), typeof(Animator))]
 public class StreetCat : MonoBehaviour
@@ -18,6 +19,8 @@ public class StreetCat : MonoBehaviour
     [SerializeField] float chaseRange = 25f;
     [SerializeField] float chaseTime = 8f;
     [SerializeField] float swipeRange = 1.2f;
+    [SerializeField] AudioClip hissSound;
+    [SerializeField, Range(0f, 1f)] float hissVolume = 0.85f;
 
     static readonly int Idle = Animator.StringToHash("Idle");
     static readonly int Sit = Animator.StringToHash("Sitting_Idle");
@@ -29,17 +32,28 @@ public class StreetCat : MonoBehaviour
 
     NavMeshAgent agent;
     Animator animator;
+    AudioSource voice;
     Cake cake;
     CharacterController dog;
     Collider wagon;
     int still = Sit, playing;
-    bool acting, awake, fleeing;
+    bool acting, awake, fleeing, hunting;
+
+    /// <summary>True while the cat chases the wagon, until it gives up or a bark scares it off.</summary>
+    public bool Hunting => hunting && !fleeing;
 
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
         animator = GetComponent<Animator>();
         animator.applyRootMotion = false;
+        voice = GetComponent<AudioSource>();
+        if (voice == null)
+            voice = gameObject.AddComponent<AudioSource>();
+        voice.playOnAwake = false;
+        voice.spatialBlend = 0.5f;
+        voice.minDistance = 10f;
+        voice.maxDistance = 35f;
         cake = FindAnyObjectByType<Cake>();
         dog = cake.GetComponent<CharacterController>();
         wagon = FindAnyObjectByType<WagonHitch>().GetComponentInChildren<Collider>();
@@ -85,6 +99,8 @@ public class StreetCat : MonoBehaviour
 
     IEnumerator Hunt()
     {
+        hunting = true;
+        Speak(hissSound, hissVolume);
         agent.speed = runSpeed;
         for (float end = Time.time + chaseTime; Time.time < end && Flat(dog.transform.position - transform.position).magnitude < chaseRange;)
         {
@@ -97,6 +113,7 @@ public class StreetCat : MonoBehaviour
             agent.SetDestination(ahead ? dog.transform.position + dog.transform.forward * 1.2f : CakePoint);
             yield return null;
         }
+        hunting = false;
         agent.ResetPath();
         still = Sit;
     }
@@ -133,6 +150,7 @@ public class StreetCat : MonoBehaviour
     {
         fleeing = true;
         agent.ResetPath();
+        voice.Stop();
         Act(GetHit);
         yield return new WaitForSeconds(0.9f);
         acting = false;
@@ -158,6 +176,16 @@ public class StreetCat : MonoBehaviour
     bool Near(float range) => Flat(CakePoint - transform.position).magnitude <= range;
 
     static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
+
+    void Speak(AudioClip clip, float volume)
+    {
+        if (clip == null)
+            return;
+        voice.Stop();
+        voice.clip = clip;
+        voice.volume = volume;
+        voice.Play();
+    }
 
     void Act(int state)
     {

@@ -35,7 +35,7 @@ public class Collectible : MonoBehaviour
         if (dog == null)
             return;
 
-        dog.treats++;
+        dog.CollectTreat();
         if (pickupSound != null)
         {
             if (sfx == null)

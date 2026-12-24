@@ -14,6 +14,7 @@ public static class CakewalkColors
     public static readonly Color PeonyBundle = Hex("#FF9AAA");
     public static readonly Color AirplaneView = Hex("#7FB2F0");
     public static readonly Color Limeade = Hex("#C9DB5A");
+    public static readonly Color NeonLime = Hex("#A6F53C");
     public static readonly Color TomatoJam = Hex("#F0845C");
     public static readonly Color Cherry = Hex("#E8473F");
     public static readonly Color Brick = Hex("#B8322B");

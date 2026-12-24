@@ -28,6 +28,9 @@ public class CakeBird : MonoBehaviour
     Collider wagon;
     bool woken, arrived, leaving;
 
+    /// <summary>True from the wake until the bird leaves.</summary>
+    public bool Hunting => woken && !leaving;
+
     void Awake()
     {
         animator = GetComponent<Animator>();
